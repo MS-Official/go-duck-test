@@ -18,7 +18,7 @@ services:
       - GO_DUCK_DATASOURCE_MONGODB_ENABLED=false
       - GO_DUCK_DATASOURCE_MONGODB_URI=mongodb://mongodb:27017
       - GO_DUCK_DATASOURCE_MONGODB_DATABASE=goduck_document_store
-      - GO_DUCK_CACHE_REDIS_ENABLED=true
+      - GO_DUCK_CACHE_REDIS_ENABLED=false
       - GO_DUCK_CACHE_REDIS_HOST=redis:6379
       - GO_DUCK_CACHE_REDIS_USERNAME=dev_user
       - GO_DUCK_CACHE_REDIS_PASSWORD=dev_password_redis

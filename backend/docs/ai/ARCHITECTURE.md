@@ -2,12 +2,12 @@
 
 ## Storage & Persistence
 - **Relational Store**: PostgreSQL (GORM) is the primary persistence engine.
-- **Multitenancy**: Enabled (Database-per-tenant, via X-Tenant-ID header)
+- **Multitenancy**: Disabled
 
 ## Real-time & Eventing
-- **MQTT**: Enabled
+- **MQTT**: Disabled
 - **NATS**: Disabled
-- **Redis Caching**: Enabled
+- **Redis Caching**: Disabled
 
 ## Universal Storage Mesh
 - **Active**: No

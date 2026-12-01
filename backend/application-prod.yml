@@ -8,7 +8,7 @@ go-duck:
       protocol: json
       api-path-prefix: /test-go-duck/api
     ws:
-      enabled: true
+      enabled: false
       port: 8083
     read-timeout: 30s
     write-timeout: 30s
@@ -61,7 +61,7 @@ go-duck:
     keycloak-app-client-id: go-duck-hybrid-test
     keycloak-service-client-id: go-duck-hybrid-test-service
     keycloak-service-secret: service-secret-123
-    keycloak-app-client-secret: app-secret-123
+    keycloak-app-client-secret: CH7hEjcA4zVqnLfe7N6WeR3H4FWHbXLp
     super-admin-role: ROLE_SUPER_ADMIN
     admin-role: KEYCLOAK_ADMIN_ACCESS
     confidential-mode: false
@@ -80,7 +80,7 @@ go-duck:
       service: go-duck-hybrid-test
   messaging:
     mqtt:
-      enabled: true
+      enabled: false
       broker: tcp://localhost:31883
       client-id: go-duck-hybrid-test-dev
       username: dev_user
@@ -94,7 +94,7 @@ go-duck:
       url: nats://localhost:4222
   cache:
     redis:
-      enabled: true
+      enabled: false
       host: localhost:6379
       username: dev_user
       password: dev_password_redis
@@ -109,7 +109,7 @@ go-duck:
       ttl: 1h
   resilience:
     circuit-breaker:
-      enabled: true
+      enabled: false
       failure-threshold: 5
       success-threshold: 2
       timeout: 60s
@@ -178,7 +178,7 @@ go-duck:
         - id_rsa
         - gcs-service-account.json
   elasticsearch:
-    enabled: true
+    enabled: false
     addresses:
       - http://localhost:30200
     username: elastic
@@ -186,7 +186,7 @@ go-duck:
     auto_sync: true
     index_prefix: goduck_hybrid_
   multitenancy:
-    enabled: true
+    enabled: false
     hide-silo-names: false
     max-open-conns: 5
     max-idle-conns: 2

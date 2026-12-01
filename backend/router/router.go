@@ -24,7 +24,6 @@ import (
     "gorm.io/gorm"
     "gorm.io/plugin/opentelemetry/tracing"
     "github.com/prometheus/client_golang/prometheus/promhttp"
-    "go-duck-hybrid-test/management"
     "go-duck-hybrid-test/middleware"
     "go-duck-hybrid-test/controllers"
     "go-duck-hybrid-test/models"
@@ -1364,7 +1363,7 @@ func SetupRouter(appConfig *config.Config) *gin.Engine {
           <span>go-duck-hybrid-test API Explorer</span>
           ENV_BADGE_PLACEHOLDER
         </div>
-        <span class="nav-brand-meta">GO-DUCK v2.22.15 • Generated: Dec 1, 2026, 08:48 PM</span>
+        <span class="nav-brand-meta">GO-DUCK v2.23.1 • Generated: Dec 1, 2026, 09:21 PM</span>
       </div>
     </div>
     <div class="nav-controls">
@@ -2568,24 +2567,6 @@ func SetupRouter(appConfig *config.Config) *gin.Engine {
     }
 
     // Management APIs (Run-time DB onboarding)
-    mgmt := r.Group("/management")
-    mgmt.Use(middleware.JWTMiddleware())
-    mgmt.Use(middleware.SuperAdminRoleMiddleware(appConfig))
-    {
-        mgmt.POST("/tenant/assign", management.CreateDatabaseAndMigrate(masterDB))
-        mgmt.GET("/tenant/provisions", management.ListTenantProvisions(masterDB))
-
-        // Access Policy administration. Inherits the group's JWT +
-        // SuperAdminRoleMiddleware, so only the configured super admin role can
-        // read or change authorization rules.
-        mgmt.GET("/access-policy", management.ListAccessPolicies(masterDB))
-        mgmt.POST("/access-policy", management.CreateAccessPolicy(masterDB))
-        mgmt.PUT("/access-policy/:id", management.UpdateAccessPolicy(masterDB))
-        mgmt.PATCH("/access-policy/:id/toggle", management.ToggleAccessPolicy(masterDB))
-        mgmt.DELETE("/access-policy/:id", management.DeleteAccessPolicy(masterDB))
-        // Dry-run a request against the live rule set without issuing it.
-        mgmt.POST("/access-policy/simulate", management.SimulateAccessPolicy(masterDB))
-    }
 
     // Reuse apiPrefix declared above
 
@@ -2620,7 +2601,6 @@ func SetupRouter(appConfig *config.Config) *gin.Engine {
     api.Use(middleware.MeteringMiddleware(masterDB))
     {
         // Silo Portfolio
-        api.GET("/silos/me", management.GetMySilos(masterDB))
 
         // Business Reporting APIs
         meteringCtrl := controllers.MeteringController{DB: masterDB}

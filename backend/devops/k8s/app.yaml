@@ -19,7 +19,7 @@ data:
         protocol: json
         api-path-prefix: /test-go-duck/api
       ws:
-        enabled: true
+        enabled: false
         port: 8083
       grpc:
         addr: ':9002'
@@ -64,7 +64,7 @@ data:
       keycloak-app-client-id: go-duck-hybrid-test
       keycloak-service-client-id: go-duck-hybrid-test-service
       keycloak-service-secret: ''
-      keycloak-app-client-secret: ''
+      keycloak-app-client-secret: CH7hEjcA4zVqnLfe7N6WeR3H4FWHbXLp
       super-admin-role: ROLE_SUPER_ADMIN
       admin-role: KEYCLOAK_ADMIN_ACCESS
       confidential-mode: false
@@ -79,7 +79,7 @@ data:
         service: go-duck-hybrid-test
     messaging:
       mqtt:
-        enabled: true
+        enabled: false
         broker: tcp://localhost:31883
         client-id: go-duck-hybrid-test-dev
         username: dev_user
@@ -93,7 +93,7 @@ data:
         url: nats://localhost:4222
     cache:
       redis:
-        enabled: true
+        enabled: false
         host: localhost:6379
         username: dev_user
         password: dev_password_redis
@@ -101,7 +101,7 @@ data:
         ttl: 10m
     resilience:
       circuit-breaker:
-        enabled: true
+        enabled: false
         failure-threshold: 5
         success-threshold: 2
         timeout: 60s
@@ -146,7 +146,7 @@ data:
           - id_rsa
           - gcs-service-account.json
     elasticsearch:
-      enabled: true
+      enabled: false
       addresses:
         - http://localhost:30200
       username: elastic
@@ -154,7 +154,7 @@ data:
       auto_sync: true
       index_prefix: goduck_hybrid_
     multitenancy:
-      enabled: true
+      enabled: false
       hide-silo-names: false
     serverless:
       enabled: false
