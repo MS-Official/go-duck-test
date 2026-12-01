@@ -1,0 +1,342 @@
+type Region {
+id: ID!
+regionName: String
+country: Country
+
+createdAt: String
+updatedAt: String
+}
+
+input CreateRegionInput {
+regionName: String
+countryId: ID
+
+}
+
+input UpdateRegionInput {
+regionName: String
+}
+type Country {
+id: ID!
+countryName: String
+region: Region
+
+location: Location
+
+createdAt: String
+updatedAt: String
+}
+
+input CreateCountryInput {
+countryName: String
+
+locationId: ID
+
+}
+
+input UpdateCountryInput {
+countryName: String
+}
+type Location {
+id: ID!
+streetAddress: String
+postalCode: String
+city: String
+stateProvince: String
+country: Country
+
+department: Department
+
+createdAt: String
+updatedAt: String
+}
+
+input CreateLocationInput {
+streetAddress: String
+postalCode: String
+city: String
+stateProvince: String
+
+departmentId: ID
+
+}
+
+input UpdateLocationInput {
+streetAddress: String
+postalCode: String
+city: String
+stateProvince: String
+}
+type Department {
+id: ID!
+departmentName: String!
+location: Location
+
+employee: [Employee]
+
+jobHistories: [JobHistory]
+
+createdAt: String
+updatedAt: String
+}
+
+input CreateDepartmentInput {
+departmentName: String!
+
+
+
+}
+
+input UpdateDepartmentInput {
+departmentName: String
+}
+type Task {
+id: ID!
+title: String
+description: String
+job: Job
+
+createdAt: String
+updatedAt: String
+}
+
+input CreateTaskInput {
+title: String
+description: String
+jobId: ID
+
+}
+
+input UpdateTaskInput {
+title: String
+description: String
+}
+type Employee {
+id: ID!
+firstName: String
+lastName: String
+email: String
+phoneNumber: String
+hireDate: String
+salary: ID
+commissionPct: ID
+department: Department
+
+job: [Job]
+
+jobHistories: [JobHistory]
+
+createdAt: String
+updatedAt: String
+}
+
+input CreateEmployeeInput {
+firstName: String
+lastName: String
+email: String
+phoneNumber: String
+hireDate: String
+salary: ID
+commissionPct: ID
+departmentId: ID
+
+
+
+}
+
+input UpdateEmployeeInput {
+firstName: String
+lastName: String
+email: String
+phoneNumber: String
+hireDate: String
+salary: ID
+commissionPct: ID
+}
+type Job {
+id: ID!
+jobTitle: String
+minSalary: ID
+maxSalary: ID
+employee: Employee
+
+task: [Task]
+
+jobHistories: [JobHistory]
+
+createdAt: String
+updatedAt: String
+}
+
+input CreateJobInput {
+jobTitle: String
+minSalary: ID
+maxSalary: ID
+employeeId: ID
+
+
+
+}
+
+input UpdateJobInput {
+jobTitle: String
+minSalary: ID
+maxSalary: ID
+}
+type JobHistory {
+id: ID!
+startDate: String
+endDate: String
+language: Language
+job: Job
+
+department: Department
+
+employee: Employee
+
+createdAt: String
+updatedAt: String
+}
+
+input CreateJobHistoryInput {
+startDate: String
+endDate: String
+language: Language
+jobId: ID
+
+departmentId: ID
+
+employeeId: ID
+
+}
+
+input UpdateJobHistoryInput {
+startDate: String
+endDate: String
+language: Language
+}
+
+enum Language {
+  FRENCH
+  ENGLISH
+  SPANISH
+}
+
+type FederatedRegionList {
+  role: String!
+  items: [Region]
+}
+
+type FederatedRegion {
+  role: String!
+  data: Region
+}
+type FederatedCountryList {
+  role: String!
+  items: [Country]
+}
+
+type FederatedCountry {
+  role: String!
+  data: Country
+}
+type FederatedLocationList {
+  role: String!
+  items: [Location]
+}
+
+type FederatedLocation {
+  role: String!
+  data: Location
+}
+type FederatedDepartmentList {
+  role: String!
+  items: [Department]
+}
+
+type FederatedDepartment {
+  role: String!
+  data: Department
+}
+type FederatedTaskList {
+  role: String!
+  items: [Task]
+}
+
+type FederatedTask {
+  role: String!
+  data: Task
+}
+type FederatedEmployeeList {
+  role: String!
+  items: [Employee]
+}
+
+type FederatedEmployee {
+  role: String!
+  data: Employee
+}
+type FederatedJobList {
+  role: String!
+  items: [Job]
+}
+
+type FederatedJob {
+  role: String!
+  data: Job
+}
+type FederatedJobHistoryList {
+  role: String!
+  items: [JobHistory]
+}
+
+type FederatedJobHistory {
+  role: String!
+  data: JobHistory
+}
+
+type Query {
+  getRegion(id: ID!): [FederatedRegion]
+  listRegions(page: Int, size: Int): [FederatedRegionList]
+  getCountry(id: ID!): [FederatedCountry]
+  listCountrys(page: Int, size: Int): [FederatedCountryList]
+  getLocation(id: ID!): [FederatedLocation]
+  listLocations(page: Int, size: Int): [FederatedLocationList]
+  getDepartment(id: ID!): [FederatedDepartment]
+  listDepartments(page: Int, size: Int): [FederatedDepartmentList]
+  getTask(id: ID!): [FederatedTask]
+  listTasks(page: Int, size: Int): [FederatedTaskList]
+  getEmployee(id: ID!): [FederatedEmployee]
+  listEmployees(page: Int, size: Int): [FederatedEmployeeList]
+  getJob(id: ID!): [FederatedJob]
+  listJobs(page: Int, size: Int): [FederatedJobList]
+  getJobHistory(id: ID!): [FederatedJobHistory]
+  listJobHistorys(page: Int, size: Int): [FederatedJobHistoryList]
+}
+
+type Mutation {
+  createRegion(input: CreateRegionInput!): FederatedRegion
+  updateRegion(id: ID!, input: UpdateRegionInput!): FederatedRegion
+  deleteRegion(id: ID!): Boolean
+  createCountry(input: CreateCountryInput!): FederatedCountry
+  updateCountry(id: ID!, input: UpdateCountryInput!): FederatedCountry
+  deleteCountry(id: ID!): Boolean
+  createLocation(input: CreateLocationInput!): FederatedLocation
+  updateLocation(id: ID!, input: UpdateLocationInput!): FederatedLocation
+  deleteLocation(id: ID!): Boolean
+  createDepartment(input: CreateDepartmentInput!): FederatedDepartment
+  updateDepartment(id: ID!, input: UpdateDepartmentInput!): FederatedDepartment
+  deleteDepartment(id: ID!): Boolean
+  createTask(input: CreateTaskInput!): FederatedTask
+  updateTask(id: ID!, input: UpdateTaskInput!): FederatedTask
+  deleteTask(id: ID!): Boolean
+  createEmployee(input: CreateEmployeeInput!): FederatedEmployee
+  updateEmployee(id: ID!, input: UpdateEmployeeInput!): FederatedEmployee
+  deleteEmployee(id: ID!): Boolean
+  createJob(input: CreateJobInput!): FederatedJob
+  updateJob(id: ID!, input: UpdateJobInput!): FederatedJob
+  deleteJob(id: ID!): Boolean
+  createJobHistory(input: CreateJobHistoryInput!): FederatedJobHistory
+  updateJobHistory(id: ID!, input: UpdateJobHistoryInput!): FederatedJobHistory
+  deleteJobHistory(id: ID!): Boolean
+}

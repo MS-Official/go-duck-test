@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: go-duck-hybrid-test-mongodb-k8s
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  namespace: go-duck-hybrid-test-mongodb-k8s
+  name: mongodb
+  labels:
+    app: mongodb
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongodb
+  template:
+    metadata:
+      labels:
+        app: mongodb
+    spec:
+      containers:
+        - name: mongodb
+          image: mongo:7.0.5
+          ports:
+            - containerPort: 27017
+---
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: go-duck-hybrid-test-mongodb-k8s
+  name: mongodb
+spec:
+  type: NodePort
+  ports:
+    - port: 27017
+      nodePort: 30017
+  selector:
+    app: mongodb

@@ -1,0 +1,3972 @@
+{
+  "info": {
+    "name": "go-duck-hybrid-test Complete Postman API Suite",
+    "description": "Auto-generated comprehensive testing suite for all REST, GraphQL, WebSocket, RPC, and Management APIs of the go-duck-hybrid-test microservice.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Authentication (Zero-Trust)",
+      "description": "Fetch OIDC Tokens from Keycloak",
+      "item": [
+        {
+          "name": "1. Public App Login (User Login)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.access_token) {",
+                  "    pm.collectionVariables.set(\"token\", jsonData.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "client_id",
+                  "value": "{{app_client_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "username",
+                  "value": "{{username}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "text"
+                },
+                {
+                  "key": "grant_type",
+                  "value": "password",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{keycloak_url}}/realms/{{realm}}/protocol/openid-connect/token",
+              "host": [
+                "{{keycloak_url}}"
+              ],
+              "path": [
+                "realms",
+                "{{realm}}",
+                "protocol",
+                "openid-connect",
+                "token"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. Confidential Service Login (Service Account)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.access_token) {",
+                  "    pm.collectionVariables.set(\"token\", jsonData.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "client_id",
+                  "value": "{{service_client_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "{{service_secret}}",
+                  "type": "text"
+                },
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{keycloak_url}}/realms/{{realm}}/protocol/openid-connect/token",
+              "host": [
+                "{{keycloak_url}}"
+              ],
+              "path": [
+                "realms",
+                "{{realm}}",
+                "protocol",
+                "openid-connect",
+                "token"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Architecture Management Metrics",
+      "item": [
+        {
+          "name": "1. Provision & Assign Tenant DB",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "X-Tenant-ID",
+                "value": "master_internal"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roleName\": \"tenant_1_admin\",\n  \"dbName\": \"tenant_1\"\n}"
+            },
+            "url": {
+              "raw": "http://{{host}}:{{port}}/management/tenant/assign",
+              "protocol": "http",
+              "host": [
+                "{{host}}"
+              ],
+              "port": "{{port}}",
+              "path": [
+                "management",
+                "tenant",
+                "assign"
+              ]
+            }
+          }
+        },
+        {
+          "name": "1b. List Tenant Provisions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "X-Tenant-ID",
+                "value": "master_internal"
+              }
+            ],
+            "url": {
+              "raw": "http://{{host}}:{{port}}/management/tenant/provisions",
+              "protocol": "http",
+              "host": [
+                "{{host}}"
+              ],
+              "port": "{{port}}",
+              "path": [
+                "management",
+                "tenant",
+                "provisions"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. Fetch Central Audit Logs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "X-Tenant-ID",
+                "value": "{{tenant}}"
+              }
+            ],
+            "url": {
+              "raw": "http://{{host}}:{{port}}/test-go-duck/api/admin/audit",
+              "protocol": "http",
+              "host": [
+                "{{host}}"
+              ],
+              "port": "{{port}}",
+              "path": [
+                "test-go-duck",
+                "api",
+                "admin",
+                "audit"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. Monitor API Quotas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "X-Tenant-ID",
+                "value": "{{tenant}}"
+              }
+            ],
+            "url": {
+              "raw": "http://{{host}}:{{port}}/test-go-duck/api/metering/usage",
+              "protocol": "http",
+              "host": [
+                "{{host}}"
+              ],
+              "port": "{{port}}",
+              "path": [
+                "test-go-duck",
+                "api",
+                "metering",
+                "usage"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. GraphQL Federation Layer",
+      "description": "Federated GraphQL operations for all GDL entities.",
+      "item": [
+        {
+          "name": "GraphQL Endpoint Playground",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "X-Tenant-ID",
+                "value": "{{tenant}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query {\n  __schema {\n    types {\n      name\n    }\n  }\n}",
+                "variables": ""
+              }
+            },
+            "url": {
+              "raw": "http://{{host}}:{{port}}/graphql",
+              "protocol": "http",
+              "host": [
+                "{{host}}"
+              ],
+              "port": "{{port}}",
+              "path": [
+                "graphql"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Region GraphQL",
+          "item": [
+            {
+              "name": "List Regions (GraphQL Query)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "query {\n  listRegions(page: 1, size: 10) {\n    role\n    items {\n      id\n      regionName\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Region by ID (GraphQL Query)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "query {\n  getRegion(id: \"1\") {\n    role\n    data {\n      id\n      regionName\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Create Region (GraphQL Mutation)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "mutation {\n  createRegion(input: {\n    regionName: \"Sample regionName\"\n  }) {\n    role\n    data {\n      id\n      regionName\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Update Region (GraphQL Mutation)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "mutation {\n  updateRegion(id: \"1\", input: {\n    regionName: \"Sample regionName\"\n  }) {\n    role\n    data {\n      id\n      regionName\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Delete Region (GraphQL Mutation)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "mutation {\n  deleteRegion(id: \"1\")\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Country GraphQL",
+          "item": [
+            {
+              "name": "List Countrys (GraphQL Query)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "query {\n  listCountrys(page: 1, size: 10) {\n    role\n    items {\n      id\n      countryName\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Country by ID (GraphQL Query)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "query {\n  getCountry(id: \"1\") {\n    role\n    data {\n      id\n      countryName\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Create Country (GraphQL Mutation)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "mutation {\n  createCountry(input: {\n    countryName: \"Sample countryName\"\n  }) {\n    role\n    data {\n      id\n      countryName\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Update Country (GraphQL Mutation)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "mutation {\n  updateCountry(id: \"1\", input: {\n    countryName: \"Sample countryName\"\n  }) {\n    role\n    data {\n      id\n      countryName\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Delete Country (GraphQL Mutation)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "mutation {\n  deleteCountry(id: \"1\")\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Location GraphQL",
+          "item": [
+            {
+              "name": "List Locations (GraphQL Query)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "query {\n  listLocations(page: 1, size: 10) {\n    role\n    items {\n      id\n      streetAddress\n      postalCode\n      city\n      stateProvince\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Location by ID (GraphQL Query)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "query {\n  getLocation(id: \"1\") {\n    role\n    data {\n      id\n      streetAddress\n      postalCode\n      city\n      stateProvince\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Create Location (GraphQL Mutation)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "mutation {\n  createLocation(input: {\n    streetAddress: \"Sample streetAddress\",\n    postalCode: \"Sample postalCode\",\n    city: \"Sample city\",\n    stateProvince: \"Sample stateProvince\"\n  }) {\n    role\n    data {\n      id\n      streetAddress\n      postalCode\n      city\n      stateProvince\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Update Location (GraphQL Mutation)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "mutation {\n  updateLocation(id: \"1\", input: {\n    streetAddress: \"Sample streetAddress\",\n    postalCode: \"Sample postalCode\",\n    city: \"Sample city\",\n    stateProvince: \"Sample stateProvince\"\n  }) {\n    role\n    data {\n      id\n      streetAddress\n      postalCode\n      city\n      stateProvince\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Delete Location (GraphQL Mutation)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "mutation {\n  deleteLocation(id: \"1\")\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Department GraphQL",
+          "item": [
+            {
+              "name": "List Departments (GraphQL Query)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "query {\n  listDepartments(page: 1, size: 10) {\n    role\n    items {\n      id\n      departmentName\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Department by ID (GraphQL Query)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "query {\n  getDepartment(id: \"1\") {\n    role\n    data {\n      id\n      departmentName\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Create Department (GraphQL Mutation)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "mutation {\n  createDepartment(input: {\n    departmentName: \"Sample departmentName\"\n  }) {\n    role\n    data {\n      id\n      departmentName\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Update Department (GraphQL Mutation)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "mutation {\n  updateDepartment(id: \"1\", input: {\n    departmentName: \"Sample departmentName\"\n  }) {\n    role\n    data {\n      id\n      departmentName\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Delete Department (GraphQL Mutation)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "mutation {\n  deleteDepartment(id: \"1\")\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Task GraphQL",
+          "item": [
+            {
+              "name": "List Tasks (GraphQL Query)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "query {\n  listTasks(page: 1, size: 10) {\n    role\n    items {\n      id\n      title\n      description\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Task by ID (GraphQL Query)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "query {\n  getTask(id: \"1\") {\n    role\n    data {\n      id\n      title\n      description\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Create Task (GraphQL Mutation)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "mutation {\n  createTask(input: {\n    title: \"Sample title\",\n    description: \"Sample description\"\n  }) {\n    role\n    data {\n      id\n      title\n      description\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Update Task (GraphQL Mutation)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "mutation {\n  updateTask(id: \"1\", input: {\n    title: \"Sample title\",\n    description: \"Sample description\"\n  }) {\n    role\n    data {\n      id\n      title\n      description\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Delete Task (GraphQL Mutation)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "mutation {\n  deleteTask(id: \"1\")\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Employee GraphQL",
+          "item": [
+            {
+              "name": "List Employees (GraphQL Query)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "query {\n  listEmployees(page: 1, size: 10) {\n    role\n    items {\n      id\n      firstName\n      lastName\n      email\n      phoneNumber\n      hireDate\n      salary\n      commissionPct\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Employee by ID (GraphQL Query)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "query {\n  getEmployee(id: \"1\") {\n    role\n    data {\n      id\n      firstName\n      lastName\n      email\n      phoneNumber\n      hireDate\n      salary\n      commissionPct\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Create Employee (GraphQL Mutation)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "mutation {\n  createEmployee(input: {\n    firstName: \"Sample firstName\",\n    lastName: \"Sample lastName\",\n    email: \"Sample email\",\n    phoneNumber: \"Sample phoneNumber\",\n    hireDate: \"test\",\n    salary: 100,\n    commissionPct: 100\n  }) {\n    role\n    data {\n      id\n      firstName\n      lastName\n      email\n      phoneNumber\n      hireDate\n      salary\n      commissionPct\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Update Employee (GraphQL Mutation)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "mutation {\n  updateEmployee(id: \"1\", input: {\n    firstName: \"Sample firstName\",\n    lastName: \"Sample lastName\",\n    email: \"Sample email\",\n    phoneNumber: \"Sample phoneNumber\",\n    hireDate: \"test\",\n    salary: 100,\n    commissionPct: 100\n  }) {\n    role\n    data {\n      id\n      firstName\n      lastName\n      email\n      phoneNumber\n      hireDate\n      salary\n      commissionPct\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Delete Employee (GraphQL Mutation)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "mutation {\n  deleteEmployee(id: \"1\")\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Job GraphQL",
+          "item": [
+            {
+              "name": "List Jobs (GraphQL Query)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "query {\n  listJobs(page: 1, size: 10) {\n    role\n    items {\n      id\n      jobTitle\n      minSalary\n      maxSalary\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Job by ID (GraphQL Query)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "query {\n  getJob(id: \"1\") {\n    role\n    data {\n      id\n      jobTitle\n      minSalary\n      maxSalary\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Create Job (GraphQL Mutation)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "mutation {\n  createJob(input: {\n    jobTitle: \"Sample jobTitle\",\n    minSalary: 100,\n    maxSalary: 100\n  }) {\n    role\n    data {\n      id\n      jobTitle\n      minSalary\n      maxSalary\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Update Job (GraphQL Mutation)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "mutation {\n  updateJob(id: \"1\", input: {\n    jobTitle: \"Sample jobTitle\",\n    minSalary: 100,\n    maxSalary: 100\n  }) {\n    role\n    data {\n      id\n      jobTitle\n      minSalary\n      maxSalary\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Delete Job (GraphQL Mutation)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "mutation {\n  deleteJob(id: \"1\")\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "JobHistory GraphQL",
+          "item": [
+            {
+              "name": "List JobHistorys (GraphQL Query)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "query {\n  listJobHistorys(page: 1, size: 10) {\n    role\n    items {\n      id\n      startDate\n      endDate\n      language\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get JobHistory by ID (GraphQL Query)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "query {\n  getJobHistory(id: \"1\") {\n    role\n    data {\n      id\n      startDate\n      endDate\n      language\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Create JobHistory (GraphQL Mutation)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "mutation {\n  createJobHistory(input: {\n    startDate: \"test\",\n    endDate: \"test\",\n    language: \"test\"\n  }) {\n    role\n    data {\n      id\n      startDate\n      endDate\n      language\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Update JobHistory (GraphQL Mutation)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "mutation {\n  updateJobHistory(id: \"1\", input: {\n    startDate: \"test\",\n    endDate: \"test\",\n    language: \"test\"\n  }) {\n    role\n    data {\n      id\n      startDate\n      endDate\n      language\n      createdAt\n      updatedAt\n    }\n  }\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Delete JobHistory (GraphQL Mutation)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-ID",
+                    "value": "{{tenant}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "mutation {\n  deleteJobHistory(id: \"1\")\n}",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": "http://{{host}}:{{port}}/graphql",
+                  "protocol": "http",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "port": "{{port}}",
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Standard REST & Deep Search",
+      "item": [
+        {
+          "name": "Region APIs",
+          "item": [
+            {
+              "name": "Private (Auth Required) CRUD",
+              "item": [
+                {
+                  "name": "List Regions (REST)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/regions?page=1&size=10&eager=true&sort=id,asc",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "regions"
+                      ],
+                      "query": [
+                        {
+                          "key": "page",
+                          "value": "1"
+                        },
+                        {
+                          "key": "size",
+                          "value": "10"
+                        },
+                        {
+                          "key": "eager",
+                          "value": "true"
+                        },
+                        {
+                          "key": "sort",
+                          "value": "id,asc"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Create Region (REST)",
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"regionName\": \"Sample regionName\"\n}"
+                    },
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/regions",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "regions"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Get Region by ID (REST)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/regions/1",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "regions",
+                        "1"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Dynamic Join (Region with Target)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/regions/join/target_table?onA=id&onB=region_id&type=multiple",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "regions",
+                        "join",
+                        "target_table"
+                      ],
+                      "query": [
+                        {
+                          "key": "onA",
+                          "value": "id"
+                        },
+                        {
+                          "key": "onB",
+                          "value": "region_id"
+                        },
+                        {
+                          "key": "type",
+                          "value": "multiple"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "RPC Deep JSON Search (Region)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/rpc/region?id=gt.0",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "rpc",
+                        "region"
+                      ],
+                      "query": [
+                        {
+                          "key": "id",
+                          "value": "gt.0"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Aggregate Arithmetic (Region)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/regions/aggregate?sum=id",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "regions",
+                        "aggregate"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Country APIs",
+          "item": [
+            {
+              "name": "Private (Auth Required) CRUD",
+              "item": [
+                {
+                  "name": "List Countrys (REST)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/countrys?page=1&size=10&eager=true&sort=id,asc",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "countrys"
+                      ],
+                      "query": [
+                        {
+                          "key": "page",
+                          "value": "1"
+                        },
+                        {
+                          "key": "size",
+                          "value": "10"
+                        },
+                        {
+                          "key": "eager",
+                          "value": "true"
+                        },
+                        {
+                          "key": "sort",
+                          "value": "id,asc"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Create Country (REST)",
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"countryName\": \"Sample countryName\"\n}"
+                    },
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/countrys",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "countrys"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Get Country by ID (REST)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/countrys/1",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "countrys",
+                        "1"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Dynamic Join (Country with Target)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/countrys/join/target_table?onA=id&onB=country_id&type=multiple",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "countrys",
+                        "join",
+                        "target_table"
+                      ],
+                      "query": [
+                        {
+                          "key": "onA",
+                          "value": "id"
+                        },
+                        {
+                          "key": "onB",
+                          "value": "country_id"
+                        },
+                        {
+                          "key": "type",
+                          "value": "multiple"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "RPC Deep JSON Search (Country)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/rpc/country?id=gt.0",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "rpc",
+                        "country"
+                      ],
+                      "query": [
+                        {
+                          "key": "id",
+                          "value": "gt.0"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Aggregate Arithmetic (Country)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/countrys/aggregate?sum=id",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "countrys",
+                        "aggregate"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Location APIs",
+          "item": [
+            {
+              "name": "Private (Auth Required) CRUD",
+              "item": [
+                {
+                  "name": "List Locations (REST)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/locations?page=1&size=10&eager=true&sort=id,asc",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "locations"
+                      ],
+                      "query": [
+                        {
+                          "key": "page",
+                          "value": "1"
+                        },
+                        {
+                          "key": "size",
+                          "value": "10"
+                        },
+                        {
+                          "key": "eager",
+                          "value": "true"
+                        },
+                        {
+                          "key": "sort",
+                          "value": "id,asc"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Create Location (REST)",
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"streetAddress\": \"Sample streetAddress\",\n  \"postalCode\": \"Sample postalCode\",\n  \"city\": \"Sample city\",\n  \"stateProvince\": \"Sample stateProvince\"\n}"
+                    },
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/locations",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "locations"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Get Location by ID (REST)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/locations/1",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "locations",
+                        "1"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Dynamic Join (Location with Target)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/locations/join/target_table?onA=id&onB=location_id&type=multiple",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "locations",
+                        "join",
+                        "target_table"
+                      ],
+                      "query": [
+                        {
+                          "key": "onA",
+                          "value": "id"
+                        },
+                        {
+                          "key": "onB",
+                          "value": "location_id"
+                        },
+                        {
+                          "key": "type",
+                          "value": "multiple"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "RPC Deep JSON Search (Location)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/rpc/location?id=gt.0",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "rpc",
+                        "location"
+                      ],
+                      "query": [
+                        {
+                          "key": "id",
+                          "value": "gt.0"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Aggregate Arithmetic (Location)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/locations/aggregate?sum=id",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "locations",
+                        "aggregate"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Department APIs",
+          "item": [
+            {
+              "name": "Private (Auth Required) CRUD",
+              "item": [
+                {
+                  "name": "List Departments (REST)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/departments?page=1&size=10&eager=true&sort=id,asc",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "departments"
+                      ],
+                      "query": [
+                        {
+                          "key": "page",
+                          "value": "1"
+                        },
+                        {
+                          "key": "size",
+                          "value": "10"
+                        },
+                        {
+                          "key": "eager",
+                          "value": "true"
+                        },
+                        {
+                          "key": "sort",
+                          "value": "id,asc"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Create Department (REST)",
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"departmentName\": \"Sample departmentName\"\n}"
+                    },
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/departments",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "departments"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Get Department by ID (REST)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/departments/1",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "departments",
+                        "1"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Dynamic Join (Department with Target)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/departments/join/target_table?onA=id&onB=department_id&type=multiple",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "departments",
+                        "join",
+                        "target_table"
+                      ],
+                      "query": [
+                        {
+                          "key": "onA",
+                          "value": "id"
+                        },
+                        {
+                          "key": "onB",
+                          "value": "department_id"
+                        },
+                        {
+                          "key": "type",
+                          "value": "multiple"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "RPC Deep JSON Search (Department)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/rpc/department?id=gt.0",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "rpc",
+                        "department"
+                      ],
+                      "query": [
+                        {
+                          "key": "id",
+                          "value": "gt.0"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Aggregate Arithmetic (Department)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/departments/aggregate?sum=id",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "departments",
+                        "aggregate"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Task APIs",
+          "item": [
+            {
+              "name": "Private (Auth Required) CRUD",
+              "item": [
+                {
+                  "name": "List Tasks (REST)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/tasks?page=1&size=10&eager=true&sort=id,asc",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "tasks"
+                      ],
+                      "query": [
+                        {
+                          "key": "page",
+                          "value": "1"
+                        },
+                        {
+                          "key": "size",
+                          "value": "10"
+                        },
+                        {
+                          "key": "eager",
+                          "value": "true"
+                        },
+                        {
+                          "key": "sort",
+                          "value": "id,asc"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Create Task (REST)",
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"title\": \"Sample title\",\n  \"description\": \"Sample description\"\n}"
+                    },
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/tasks",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "tasks"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Get Task by ID (REST)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/tasks/1",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "tasks",
+                        "1"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Dynamic Join (Task with Target)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/tasks/join/target_table?onA=id&onB=task_id&type=multiple",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "tasks",
+                        "join",
+                        "target_table"
+                      ],
+                      "query": [
+                        {
+                          "key": "onA",
+                          "value": "id"
+                        },
+                        {
+                          "key": "onB",
+                          "value": "task_id"
+                        },
+                        {
+                          "key": "type",
+                          "value": "multiple"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "RPC Deep JSON Search (Task)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/rpc/task?id=gt.0",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "rpc",
+                        "task"
+                      ],
+                      "query": [
+                        {
+                          "key": "id",
+                          "value": "gt.0"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Aggregate Arithmetic (Task)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/tasks/aggregate?sum=id",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "tasks",
+                        "aggregate"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Employee APIs",
+          "item": [
+            {
+              "name": "Private (Auth Required) CRUD",
+              "item": [
+                {
+                  "name": "List Employees (REST)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/employees?page=1&size=10&eager=true&sort=id,asc",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "employees"
+                      ],
+                      "query": [
+                        {
+                          "key": "page",
+                          "value": "1"
+                        },
+                        {
+                          "key": "size",
+                          "value": "10"
+                        },
+                        {
+                          "key": "eager",
+                          "value": "true"
+                        },
+                        {
+                          "key": "sort",
+                          "value": "id,asc"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Create Employee (REST)",
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"firstName\": \"Sample firstName\",\n  \"lastName\": \"Sample lastName\",\n  \"email\": \"Sample email\",\n  \"phoneNumber\": \"Sample phoneNumber\",\n  \"hireDate\": \"2024-01-01T12:00:00Z\",\n  \"salary\": 100,\n  \"commissionPct\": 100\n}"
+                    },
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/employees",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "employees"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Get Employee by ID (REST)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/employees/1",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "employees",
+                        "1"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Dynamic Join (Employee with Target)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/employees/join/target_table?onA=id&onB=employee_id&type=multiple",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "employees",
+                        "join",
+                        "target_table"
+                      ],
+                      "query": [
+                        {
+                          "key": "onA",
+                          "value": "id"
+                        },
+                        {
+                          "key": "onB",
+                          "value": "employee_id"
+                        },
+                        {
+                          "key": "type",
+                          "value": "multiple"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "RPC Deep JSON Search (Employee)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/rpc/employee?id=gt.0",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "rpc",
+                        "employee"
+                      ],
+                      "query": [
+                        {
+                          "key": "id",
+                          "value": "gt.0"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Aggregate Arithmetic (Employee)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/employees/aggregate?sum=salary",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "employees",
+                        "aggregate"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Job APIs",
+          "item": [
+            {
+              "name": "Private (Auth Required) CRUD",
+              "item": [
+                {
+                  "name": "List Jobs (REST)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/jobs?page=1&size=10&eager=true&sort=id,asc",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "jobs"
+                      ],
+                      "query": [
+                        {
+                          "key": "page",
+                          "value": "1"
+                        },
+                        {
+                          "key": "size",
+                          "value": "10"
+                        },
+                        {
+                          "key": "eager",
+                          "value": "true"
+                        },
+                        {
+                          "key": "sort",
+                          "value": "id,asc"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Create Job (REST)",
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"jobTitle\": \"Sample jobTitle\",\n  \"minSalary\": 100,\n  \"maxSalary\": 100\n}"
+                    },
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/jobs",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "jobs"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Get Job by ID (REST)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/jobs/1",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "jobs",
+                        "1"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Dynamic Join (Job with Target)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/jobs/join/target_table?onA=id&onB=job_id&type=multiple",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "jobs",
+                        "join",
+                        "target_table"
+                      ],
+                      "query": [
+                        {
+                          "key": "onA",
+                          "value": "id"
+                        },
+                        {
+                          "key": "onB",
+                          "value": "job_id"
+                        },
+                        {
+                          "key": "type",
+                          "value": "multiple"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "RPC Deep JSON Search (Job)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/rpc/job?id=gt.0",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "rpc",
+                        "job"
+                      ],
+                      "query": [
+                        {
+                          "key": "id",
+                          "value": "gt.0"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Aggregate Arithmetic (Job)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/jobs/aggregate?sum=minSalary",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "jobs",
+                        "aggregate"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "JobHistory APIs",
+          "item": [
+            {
+              "name": "Private (Auth Required) CRUD",
+              "item": [
+                {
+                  "name": "List JobHistorys (REST)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/jobhistorys?page=1&size=10&eager=true&sort=id,asc",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "jobhistorys"
+                      ],
+                      "query": [
+                        {
+                          "key": "page",
+                          "value": "1"
+                        },
+                        {
+                          "key": "size",
+                          "value": "10"
+                        },
+                        {
+                          "key": "eager",
+                          "value": "true"
+                        },
+                        {
+                          "key": "sort",
+                          "value": "id,asc"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Create JobHistory (REST)",
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"startDate\": \"2024-01-01T12:00:00Z\",\n  \"endDate\": \"2024-01-01T12:00:00Z\",\n  \"language\": \"ACTIVE\"\n}"
+                    },
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/jobhistorys",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "jobhistorys"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Get JobHistory by ID (REST)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/jobhistorys/1",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "jobhistorys",
+                        "1"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Dynamic Join (JobHistory with Target)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/jobhistorys/join/target_table?onA=id&onB=jobhistory_id&type=multiple",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "jobhistorys",
+                        "join",
+                        "target_table"
+                      ],
+                      "query": [
+                        {
+                          "key": "onA",
+                          "value": "id"
+                        },
+                        {
+                          "key": "onB",
+                          "value": "jobhistory_id"
+                        },
+                        {
+                          "key": "type",
+                          "value": "multiple"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "RPC Deep JSON Search (JobHistory)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/rpc/jobhistory?id=gt.0",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "rpc",
+                        "jobhistory"
+                      ],
+                      "query": [
+                        {
+                          "key": "id",
+                          "value": "gt.0"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Aggregate Arithmetic (JobHistory)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      },
+                      {
+                        "key": "X-Tenant-ID",
+                        "value": "{{tenant}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "http://{{host}}:{{port}}/test-go-duck/api/jobhistorys/aggregate?sum=id",
+                      "protocol": "http",
+                      "host": [
+                        "{{host}}"
+                      ],
+                      "port": "{{port}}",
+                      "path": [
+                        "test-go-duck",
+                        "api",
+                        "jobhistorys",
+                        "aggregate"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Real-Time Distributed WebSockets",
+      "item": [
+        {
+          "name": "1. REST-over-WS Streaming Link",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "ws://{{host}}:{{port}}/ws?token={{token}}",
+              "protocol": "ws",
+              "host": [
+                "{{host}}"
+              ],
+              "port": "{{port}}",
+              "path": [
+                "ws"
+              ],
+              "query": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Universal Storage Mesh",
+      "item": [
+        {
+          "name": "1. Upload File to Active Lake",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "X-Tenant-ID",
+                "value": "{{tenant}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "folder",
+                  "value": "farm/animals",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://{{host}}:{{port}}/test-go-duck/api/storage/upload?provider=sftp",
+              "protocol": "http",
+              "host": [
+                "{{host}}"
+              ],
+              "port": "{{port}}",
+              "path": [
+                "test-go-duck",
+                "api",
+                "storage",
+                "upload"
+              ],
+              "query": [
+                {
+                  "key": "provider",
+                  "value": "sftp"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. Download File (Provider Targeted)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "X-Tenant-ID",
+                "value": "{{tenant}}"
+              }
+            ],
+            "url": {
+              "raw": "http://{{host}}:{{port}}/test-go-duck/api/storage/download/farm/animals/photo.jpg?provider=sftp",
+              "protocol": "http",
+              "host": [
+                "{{host}}"
+              ],
+              "port": "{{port}}",
+              "path": [
+                "test-go-duck",
+                "api",
+                "storage",
+                "download",
+                "farm",
+                "animals",
+                "photo.jpg"
+              ],
+              "query": [
+                {
+                  "key": "provider",
+                  "value": "sftp"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. Distributed Cross-Scan Retrieve",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "X-Tenant-ID",
+                "value": "{{tenant}}"
+              }
+            ],
+            "url": {
+              "raw": "http://{{host}}:{{port}}/test-go-duck/api/storage/scan/farm/animals/photo.jpg",
+              "protocol": "http",
+              "host": [
+                "{{host}}"
+              ],
+              "port": "{{port}}",
+              "path": [
+                "test-go-duck",
+                "api",
+                "storage",
+                "scan",
+                "farm",
+                "animals",
+                "photo.jpg"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "host",
+      "value": "localhost",
+      "type": "string"
+    },
+    {
+      "key": "port",
+      "value": "8082",
+      "type": "string"
+    },
+    {
+      "key": "tenant",
+      "value": "tenant_1",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "keycloak_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "realm",
+      "value": "go-duck-hybrid-test",
+      "type": "string"
+    },
+    {
+      "key": "app_client_id",
+      "value": "go-duck-hybrid-test",
+      "type": "string"
+    },
+    {
+      "key": "service_client_id",
+      "value": "go-duck-hybrid-test-service",
+      "type": "string"
+    },
+    {
+      "key": "service_secret",
+      "value": "service-secret-123",
+      "type": "string"
+    },
+    {
+      "key": "username",
+      "value": "admin",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "admin",
+      "type": "string"
+    }
+  ]
+}

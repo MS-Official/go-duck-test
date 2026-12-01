@@ -1,0 +1,96 @@
+syntax = "proto3";
+
+package api.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "go-duck-hybrid-test/api/v1;v1";
+
+service LocationService {
+  rpc CreateLocation (CreateLocationRequest) returns (LocationReply) {
+    option (google.api.http) = {
+      post: "/v1/location"
+      body: "*"
+    };
+  }
+  rpc UpdateLocation (UpdateLocationRequest) returns (LocationReply) {
+    option (google.api.http) = {
+      put: "/v1/location/{id}"
+      body: "*"
+    };
+  }
+  rpc DeleteLocation (DeleteLocationRequest) returns (DeleteLocationReply) {
+    option (google.api.http) = {
+      delete: "/v1/location/{id}"
+    };
+  }
+  rpc GetLocation (GetLocationRequest) returns (LocationReply) {
+    option (google.api.http) = {
+      get: "/v1/location/{id}"
+    };
+  }
+  rpc ListLocation (ListLocationRequest) returns (ListLocationReply) {
+    option (google.api.http) = {
+      get: "/v1/location"
+    };
+  }
+}
+
+message Location {
+  uint64 id = 1;
+  string streetAddress = 2;
+  string postalCode = 3;
+  string city = 4;
+  string stateProvince = 5;
+  google.protobuf.Timestamp created_at = 100;
+  google.protobuf.Timestamp updated_at = 101;
+}
+
+message CreateLocationRequest {
+  string streetAddress = 1;
+  string postalCode = 2;
+  string city = 3;
+  string stateProvince = 4;
+}
+
+message UpdateLocationRequest {
+  uint64 id = 1;
+  string streetAddress = 2;
+  string postalCode = 3;
+  string city = 4;
+  string stateProvince = 5;
+}
+
+message DeleteLocationRequest {
+  uint64 id = 1;
+}
+
+message DeleteLocationReply {
+  string message = 1;
+}
+
+message GetLocationRequest {
+  uint64 id = 1;
+}
+
+message LocationList {
+  repeated Location items = 1;
+}
+
+message LocationReply {
+  map<string, Location> federated_data = 1;
+}
+
+message ListLocationRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+  string query = 3;
+  string sort = 4;
+  map<string, string> filters = 5;
+}
+
+message ListLocationReply {
+  map<string, LocationList> federated_results = 1;
+  int64 total = 2;
+}

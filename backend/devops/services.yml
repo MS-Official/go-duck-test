@@ -1,0 +1,121 @@
+
+services:
+  postgres:
+    image: postgres:15.6-alpine
+    container_name: go-duck-hybrid-test-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: go-duck-hybrid-test
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres-init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d go-duck-hybrid-test"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - go-duck-net
+  redis:
+    image: redis:7.2.4-alpine
+    container_name: go-duck-hybrid-test-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --save 60 1 --loglevel warning
+    networks:
+      - go-duck-net
+
+  mosquitto:
+    image: eclipse-mosquitto:2.0.18
+    container_name: go-duck-hybrid-test-mqtt
+    command: ["sh", "-c", "mosquitto_passwd -c -b /tmp/mosquitto_passwd dev_user dev_password && chown 1883:1883 /tmp/mosquitto_passwd && exec /usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf"]
+    ports:
+      - "31883:1883"
+      - "9001:9001"
+    volumes:
+      - ./k8s/mosquitto.conf:/mosquitto/config/mosquitto.conf
+    networks:
+      - go-duck-net
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.96.0
+    container_name: go-duck-hybrid-test-otel
+    command: ["--config=/etc/otel-collector-config.yaml"]
+    volumes:
+      - ./k8s/otel-collector.yml:/etc/otel-collector-config.yaml
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+    depends_on:
+      - jaeger
+    networks:
+      - go-duck-net
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.55
+    container_name: go-duck-hybrid-test-jaeger
+    ports:
+      - "16686:16686"
+      - "14317:4317"
+    networks:
+      - go-duck-net
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.12.2
+    container_name: go-duck-hybrid-test-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "30200:9200"
+    networks:
+      - go-duck-net
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.2.3
+    container_name: go-duck-hybrid-test-keycloak
+    command: start-dev --import-realm
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: postgres
+      KC_DB_PASSWORD: password
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./keycloak/realm-config:/opt/keycloak/data/import
+    ports:
+      - "8080:8080"
+    networks:
+      - go-duck-net
+
+  sonarqube:
+    image: sonarqube:community
+    container_name: go-duck-hybrid-test-sonarqube
+    environment:
+      - SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true
+    ports:
+      - "9000:9000"
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_extensions:/opt/sonarqube/extensions
+      - sonarqube_logs:/opt/sonarqube/logs
+    networks:
+      - go-duck-net
+
+volumes:
+  postgres_data:
+  sonarqube_data:
+  sonarqube_extensions:
+  sonarqube_logs:
+
+networks:
+  go-duck-net:
+    driver: bridge

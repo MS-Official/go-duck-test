@@ -1,0 +1,127 @@
+{
+  "name": "JobHistory",
+  "annotation": "",
+  "isAudited": false,
+  "isFederated": false,
+  "isSearchable": false,
+  "isDocument": false,
+  "isEmbedded": false,
+  "isDelete": false,
+  "isSoftDelete": false,
+  "isDraftable": false,
+  "isTrackedView": false,
+  "fields": [
+    {
+      "name": "startDate",
+      "type": "Datetime",
+      "required": false,
+      "unique": false,
+      "defaultValue": null,
+      "isEnum": false,
+      "isVersion": false,
+      "isArray": false,
+      "arrayType": null,
+      "annotations": [],
+      "varcharSize": null
+    },
+    {
+      "name": "endDate",
+      "type": "Datetime",
+      "required": false,
+      "unique": false,
+      "defaultValue": null,
+      "isEnum": false,
+      "isVersion": false,
+      "isArray": false,
+      "arrayType": null,
+      "annotations": [],
+      "varcharSize": null
+    },
+    {
+      "name": "language",
+      "type": "Language",
+      "required": false,
+      "unique": false,
+      "defaultValue": null,
+      "isEnum": true,
+      "isVersion": false,
+      "isArray": false,
+      "arrayType": null,
+      "annotations": [],
+      "varcharSize": null
+    }
+  ],
+  "primaryKeyType": "int",
+  "isStringPK": false,
+  "isUUIDPK": false,
+  "primaryKeyPrefix": "",
+  "primaryKeySuffix": "",
+  "relationships": [
+    {
+      "type": "ManyToOne",
+      "from": {
+        "entity": "JobHistory",
+        "field": "job"
+      },
+      "to": {
+        "entity": "Job",
+        "field": "jobHistories"
+      },
+      "required": false,
+      "fromIsDocument": false,
+      "toIsDocument": false,
+      "fromIsStringPK": false,
+      "toIsStringPK": false,
+      "fromIsUUIDPK": false,
+      "toIsUUIDPK": false
+    },
+    {
+      "type": "ManyToOne",
+      "from": {
+        "entity": "JobHistory",
+        "field": "department"
+      },
+      "to": {
+        "entity": "Department",
+        "field": "jobHistories"
+      },
+      "required": false,
+      "fromIsDocument": false,
+      "toIsDocument": false,
+      "fromIsStringPK": false,
+      "toIsStringPK": false,
+      "fromIsUUIDPK": false,
+      "toIsUUIDPK": false
+    },
+    {
+      "type": "ManyToOne",
+      "from": {
+        "entity": "JobHistory",
+        "field": "employee"
+      },
+      "to": {
+        "entity": "Employee",
+        "field": "jobHistories"
+      },
+      "required": false,
+      "fromIsDocument": false,
+      "toIsDocument": false,
+      "fromIsStringPK": false,
+      "toIsStringPK": false,
+      "fromIsUUIDPK": false,
+      "toIsUUIDPK": false
+    }
+  ],
+  "app_name": "go-duck-hybrid-test",
+  "enums": [
+    {
+      "name": "Language",
+      "values": [
+        "FRENCH",
+        "ENGLISH",
+        "SPANISH"
+      ]
+    }
+  ],
+  "openEntities": []
+}

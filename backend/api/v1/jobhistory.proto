@@ -1,0 +1,93 @@
+syntax = "proto3";
+
+package api.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "go-duck-hybrid-test/api/v1;v1";
+
+service JobHistoryService {
+  rpc CreateJobHistory (CreateJobHistoryRequest) returns (JobHistoryReply) {
+    option (google.api.http) = {
+      post: "/v1/jobhistory"
+      body: "*"
+    };
+  }
+  rpc UpdateJobHistory (UpdateJobHistoryRequest) returns (JobHistoryReply) {
+    option (google.api.http) = {
+      put: "/v1/jobhistory/{id}"
+      body: "*"
+    };
+  }
+  rpc DeleteJobHistory (DeleteJobHistoryRequest) returns (DeleteJobHistoryReply) {
+    option (google.api.http) = {
+      delete: "/v1/jobhistory/{id}"
+    };
+  }
+  rpc GetJobHistory (GetJobHistoryRequest) returns (JobHistoryReply) {
+    option (google.api.http) = {
+      get: "/v1/jobhistory/{id}"
+    };
+  }
+  rpc ListJobHistory (ListJobHistoryRequest) returns (ListJobHistoryReply) {
+    option (google.api.http) = {
+      get: "/v1/jobhistory"
+    };
+  }
+}
+
+message JobHistory {
+  uint64 id = 1;
+  string startDate = 2;
+  string endDate = 3;
+  string language = 4;
+  google.protobuf.Timestamp created_at = 100;
+  google.protobuf.Timestamp updated_at = 101;
+}
+
+message CreateJobHistoryRequest {
+  string startDate = 1;
+  string endDate = 2;
+  string language = 3;
+}
+
+message UpdateJobHistoryRequest {
+  uint64 id = 1;
+  string startDate = 2;
+  string endDate = 3;
+  string language = 4;
+}
+
+message DeleteJobHistoryRequest {
+  uint64 id = 1;
+}
+
+message DeleteJobHistoryReply {
+  string message = 1;
+}
+
+message GetJobHistoryRequest {
+  uint64 id = 1;
+}
+
+message JobHistoryList {
+  repeated JobHistory items = 1;
+}
+
+message JobHistoryReply {
+  map<string, JobHistory> federated_data = 1;
+}
+
+message ListJobHistoryRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+  string query = 3;
+  string sort = 4;
+  map<string, string> filters = 5;
+}
+
+message ListJobHistoryReply {
+  map<string, JobHistoryList> federated_results = 1;
+  int64 total = 2;
+}

@@ -1,0 +1,71 @@
+#direction: down
+/**
+ * HR & Employee Management (Classic JDL)
+ */
+entity Region {
+  string regionName
+}
+
+entity Country {
+  string countryName
+}
+
+entity Location {
+  string streetAddress
+  string postalCode
+  string city
+  string stateProvince
+}
+
+entity Department {
+  string departmentName required
+}
+
+entity Task {
+  string title
+  string description
+}
+
+entity Employee {
+  string firstName
+  string lastName
+  string email
+  string phoneNumber
+  datetime hireDate
+  long salary
+  long commissionPct
+}
+
+entity Job {
+  string jobTitle
+  long minSalary
+  long maxSalary
+}
+
+entity JobHistory {
+  datetime startDate
+  datetime endDate
+  Language language
+}
+
+enum Language {
+  FRENCH, ENGLISH, SPANISH
+}
+
+relationship OneToOne {
+  Country{region} to Region
+  Location{country} to Country
+  Department{location} to Location
+}
+
+relationship OneToMany {
+  Department{employee} to Employee
+  Employee{job} to Job
+  Job{task} to Task
+}
+
+relationship ManyToOne {
+  JobHistory{job} to Job
+  JobHistory{department} to Department
+  JobHistory{employee} to Employee
+}

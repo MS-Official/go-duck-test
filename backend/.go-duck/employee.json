@@ -1,0 +1,179 @@
+{
+  "name": "Employee",
+  "annotation": "",
+  "isAudited": false,
+  "isFederated": false,
+  "isSearchable": false,
+  "isDocument": false,
+  "isEmbedded": false,
+  "isDelete": false,
+  "isSoftDelete": false,
+  "isDraftable": false,
+  "isTrackedView": false,
+  "fields": [
+    {
+      "name": "firstName",
+      "type": "String",
+      "required": false,
+      "unique": false,
+      "defaultValue": null,
+      "isEnum": false,
+      "isVersion": false,
+      "isArray": false,
+      "arrayType": null,
+      "annotations": [],
+      "varcharSize": 255
+    },
+    {
+      "name": "lastName",
+      "type": "String",
+      "required": false,
+      "unique": false,
+      "defaultValue": null,
+      "isEnum": false,
+      "isVersion": false,
+      "isArray": false,
+      "arrayType": null,
+      "annotations": [],
+      "varcharSize": 255
+    },
+    {
+      "name": "email",
+      "type": "String",
+      "required": false,
+      "unique": false,
+      "defaultValue": null,
+      "isEnum": false,
+      "isVersion": false,
+      "isArray": false,
+      "arrayType": null,
+      "annotations": [],
+      "varcharSize": 255
+    },
+    {
+      "name": "phoneNumber",
+      "type": "String",
+      "required": false,
+      "unique": false,
+      "defaultValue": null,
+      "isEnum": false,
+      "isVersion": false,
+      "isArray": false,
+      "arrayType": null,
+      "annotations": [],
+      "varcharSize": 255
+    },
+    {
+      "name": "hireDate",
+      "type": "Datetime",
+      "required": false,
+      "unique": false,
+      "defaultValue": null,
+      "isEnum": false,
+      "isVersion": false,
+      "isArray": false,
+      "arrayType": null,
+      "annotations": [],
+      "varcharSize": null
+    },
+    {
+      "name": "salary",
+      "type": "Long",
+      "required": false,
+      "unique": false,
+      "defaultValue": null,
+      "isEnum": false,
+      "isVersion": false,
+      "isArray": false,
+      "arrayType": null,
+      "annotations": [],
+      "varcharSize": null
+    },
+    {
+      "name": "commissionPct",
+      "type": "Long",
+      "required": false,
+      "unique": false,
+      "defaultValue": null,
+      "isEnum": false,
+      "isVersion": false,
+      "isArray": false,
+      "arrayType": null,
+      "annotations": [],
+      "varcharSize": null
+    }
+  ],
+  "primaryKeyType": "int",
+  "isStringPK": false,
+  "isUUIDPK": false,
+  "primaryKeyPrefix": "",
+  "primaryKeySuffix": "",
+  "relationships": [
+    {
+      "type": "OneToMany",
+      "from": {
+        "entity": "Department",
+        "field": "employee"
+      },
+      "to": {
+        "entity": "Employee",
+        "field": "department"
+      },
+      "required": false,
+      "fromIsDocument": false,
+      "toIsDocument": false,
+      "fromIsStringPK": false,
+      "toIsStringPK": false,
+      "fromIsUUIDPK": false,
+      "toIsUUIDPK": false
+    },
+    {
+      "type": "OneToMany",
+      "from": {
+        "entity": "Employee",
+        "field": "job"
+      },
+      "to": {
+        "entity": "Job",
+        "field": "employee"
+      },
+      "required": false,
+      "fromIsDocument": false,
+      "toIsDocument": false,
+      "fromIsStringPK": false,
+      "toIsStringPK": false,
+      "fromIsUUIDPK": false,
+      "toIsUUIDPK": false
+    },
+    {
+      "type": "ManyToOne",
+      "from": {
+        "entity": "JobHistory",
+        "field": "employee"
+      },
+      "to": {
+        "entity": "Employee",
+        "field": "jobHistories"
+      },
+      "required": false,
+      "fromIsDocument": false,
+      "toIsDocument": false,
+      "fromIsStringPK": false,
+      "toIsStringPK": false,
+      "fromIsUUIDPK": false,
+      "toIsUUIDPK": false
+    }
+  ],
+  "app_name": "go-duck-hybrid-test",
+  "enums": [
+    {
+      "name": "Language",
+      "values": [
+        "FRENCH",
+        "ENGLISH",
+        "SPANISH"
+      ]
+    }
+  ],
+  "openEntities": []
+}

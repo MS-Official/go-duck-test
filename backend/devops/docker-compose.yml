@@ -1,0 +1,68 @@
+
+include:
+  - path: services.yml
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: devops/Dockerfile
+    container_name: go-duck-hybrid-test
+    ports:
+      - "8082:8082"
+    environment:
+      - GO_PROFILE=dev
+      - GO_DUCK_DATASOURCE_HOST=postgres
+      - GO_DUCK_DATASOURCE_USERNAME=postgres
+      - GO_DUCK_DATASOURCE_PASSWORD=password
+      - GO_DUCK_DATASOURCE_DATABASE=go-duck-hybrid-test
+      - GO_DUCK_DATASOURCE_PORT=5432
+      - GO_DUCK_DATASOURCE_MONGODB_ENABLED=false
+      - GO_DUCK_DATASOURCE_MONGODB_URI=mongodb://mongodb:27017
+      - GO_DUCK_DATASOURCE_MONGODB_DATABASE=goduck_document_store
+      - GO_DUCK_CACHE_REDIS_ENABLED=true
+      - GO_DUCK_CACHE_REDIS_HOST=redis:6379
+      - GO_DUCK_CACHE_REDIS_USERNAME=dev_user
+      - GO_DUCK_CACHE_REDIS_PASSWORD=dev_password_redis
+      - GO_DUCK_CACHE_VALKEY_ENABLED=false
+      - GO_DUCK_CACHE_VALKEY_HOST=valkey:6379
+      - GO_DUCK_CACHE_VALKEY_USERNAME=
+      - GO_DUCK_CACHE_VALKEY_PASSWORD=
+      - GO_DUCK_MESSAGING_MQTT_BROKER=tcp://mosquitto:1883
+      - GO_DUCK_MESSAGING_MQTT_USERNAME=dev_user
+      - GO_DUCK_MESSAGING_MQTT_PASSWORD=dev_password
+      - GO_DUCK_TELEMETRY_OTEL_ENDPOINT=otel-collector:4317
+      - GO_DUCK_ELASTICSEARCH_ADDRESSES=http://elasticsearch:9200
+      - GO_DUCK_ELASTICSEARCH_USERNAME=elastic
+      - GO_DUCK_ELASTICSEARCH_PASSWORD=admin
+      - GO_DUCK_SECURITY_KEYCLOAK_HOST=http://keycloak:8080
+      - GO_DUCK_SECURITY_KEYCLOAK_REALM=go-duck-hybrid-test
+      - GO_DUCK_SECURITY_KEYCLOAK_APP_CLIENT_ID=go-duck-hybrid-test
+      - GO_DUCK_SECURITY_KEYCLOAK_SERVICE_CLIENT_ID=go-duck-hybrid-test-service
+      - GO_DUCK_SECURITY_KEYCLOAK_SERVICE_SECRET=service-secret-123
+      - GO_DUCK_SECURITY_CRON_TOKEN=change-me-in-production-123456
+      - GO_DUCK_STORAGE_MINIO_ENDPOINT=http://minio:9000
+      - GO_DUCK_STORAGE_MINIO_ACCESS_KEY=minioadmin
+      - GO_DUCK_STORAGE_MINIO_SECRET_KEY=minioadmin
+      - GO_DUCK_AI_LLM_PROVIDER=openai
+      - GO_DUCK_AI_LLM_OPENAI_API_KEY=
+      - GO_DUCK_AI_LLM_OPENAI_MODEL=gpt-4o
+      - GO_DUCK_AI_LLM_OLLAMA_ENDPOINT=http://host.docker.internal:11434
+      - GO_DUCK_AI_LLM_OLLAMA_MODEL=llama3
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      mosquitto:
+        condition: service_started
+      otel-collector:
+        condition: service_started
+      elasticsearch:
+        condition: service_started
+    networks:
+      - go-duck-net
+
+networks:
+  go-duck-net:
+    driver: bridge

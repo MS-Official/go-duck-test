@@ -1,0 +1,87 @@
+syntax = "proto3";
+
+package api.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "go-duck-hybrid-test/api/v1;v1";
+
+service RegionService {
+  rpc CreateRegion (CreateRegionRequest) returns (RegionReply) {
+    option (google.api.http) = {
+      post: "/v1/region"
+      body: "*"
+    };
+  }
+  rpc UpdateRegion (UpdateRegionRequest) returns (RegionReply) {
+    option (google.api.http) = {
+      put: "/v1/region/{id}"
+      body: "*"
+    };
+  }
+  rpc DeleteRegion (DeleteRegionRequest) returns (DeleteRegionReply) {
+    option (google.api.http) = {
+      delete: "/v1/region/{id}"
+    };
+  }
+  rpc GetRegion (GetRegionRequest) returns (RegionReply) {
+    option (google.api.http) = {
+      get: "/v1/region/{id}"
+    };
+  }
+  rpc ListRegion (ListRegionRequest) returns (ListRegionReply) {
+    option (google.api.http) = {
+      get: "/v1/region"
+    };
+  }
+}
+
+message Region {
+  uint64 id = 1;
+  string regionName = 2;
+  google.protobuf.Timestamp created_at = 100;
+  google.protobuf.Timestamp updated_at = 101;
+}
+
+message CreateRegionRequest {
+  string regionName = 1;
+}
+
+message UpdateRegionRequest {
+  uint64 id = 1;
+  string regionName = 2;
+}
+
+message DeleteRegionRequest {
+  uint64 id = 1;
+}
+
+message DeleteRegionReply {
+  string message = 1;
+}
+
+message GetRegionRequest {
+  uint64 id = 1;
+}
+
+message RegionList {
+  repeated Region items = 1;
+}
+
+message RegionReply {
+  map<string, Region> federated_data = 1;
+}
+
+message ListRegionRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+  string query = 3;
+  string sort = 4;
+  map<string, string> filters = 5;
+}
+
+message ListRegionReply {
+  map<string, RegionList> federated_results = 1;
+  int64 total = 2;
+}

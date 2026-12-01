@@ -1,0 +1,87 @@
+syntax = "proto3";
+
+package api.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "go-duck-hybrid-test/api/v1;v1";
+
+service CountryService {
+  rpc CreateCountry (CreateCountryRequest) returns (CountryReply) {
+    option (google.api.http) = {
+      post: "/v1/country"
+      body: "*"
+    };
+  }
+  rpc UpdateCountry (UpdateCountryRequest) returns (CountryReply) {
+    option (google.api.http) = {
+      put: "/v1/country/{id}"
+      body: "*"
+    };
+  }
+  rpc DeleteCountry (DeleteCountryRequest) returns (DeleteCountryReply) {
+    option (google.api.http) = {
+      delete: "/v1/country/{id}"
+    };
+  }
+  rpc GetCountry (GetCountryRequest) returns (CountryReply) {
+    option (google.api.http) = {
+      get: "/v1/country/{id}"
+    };
+  }
+  rpc ListCountry (ListCountryRequest) returns (ListCountryReply) {
+    option (google.api.http) = {
+      get: "/v1/country"
+    };
+  }
+}
+
+message Country {
+  uint64 id = 1;
+  string countryName = 2;
+  google.protobuf.Timestamp created_at = 100;
+  google.protobuf.Timestamp updated_at = 101;
+}
+
+message CreateCountryRequest {
+  string countryName = 1;
+}
+
+message UpdateCountryRequest {
+  uint64 id = 1;
+  string countryName = 2;
+}
+
+message DeleteCountryRequest {
+  uint64 id = 1;
+}
+
+message DeleteCountryReply {
+  string message = 1;
+}
+
+message GetCountryRequest {
+  uint64 id = 1;
+}
+
+message CountryList {
+  repeated Country items = 1;
+}
+
+message CountryReply {
+  map<string, Country> federated_data = 1;
+}
+
+message ListCountryRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+  string query = 3;
+  string sort = 4;
+  map<string, string> filters = 5;
+}
+
+message ListCountryReply {
+  map<string, CountryList> federated_results = 1;
+  int64 total = 2;
+}

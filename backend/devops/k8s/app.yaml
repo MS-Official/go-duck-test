@@ -1,0 +1,363 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: go-duck-hybrid-test
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: go-duck-hybrid-test-config
+  namespace: go-duck-hybrid-test
+data:
+  application-prod.yml: |
+    name: go-duck-hybrid-test
+    version: 1.0.0
+    description: Local GO-DUCK HR API integration test (PostgreSQL + Keycloak + WSO2)
+    server:
+      rest:
+        port: 8082
+        protocol: json
+        api-path-prefix: /test-go-duck/api
+      ws:
+        enabled: true
+        port: 8083
+      grpc:
+        addr: ':9002'
+        network: tcp
+        timeout: 1s
+      cors:
+        allow-origins:
+          - http://localhost:8082
+          - https://localhost:9443
+          - http://localhost:4200
+        allow-methods:
+          - GET
+          - POST
+          - PUT
+          - PATCH
+          - DELETE
+          - OPTIONS
+        allow-headers:
+          - Origin
+          - Content-Type
+          - Accept
+          - Authorization
+          - X-Tenant-ID
+    datasource:
+      host: localhost
+      port: 5432
+      username: postgres
+      password: password
+      database: go-duck-hybrid-test
+      ssl-mode: disable
+      max-open-conns: 25
+      max-idle-conns: 10
+      conn-max-lifetime: 5m
+      migrations-enabled: true
+      mongodb:
+        enabled: false
+        uri: mongodb://localhost:27017
+        database: goduck_document_store
+    security:
+      keycloak-host: http://localhost:8080
+      keycloak-realm: go-duck-hybrid-test
+      keycloak-app-client-id: go-duck-hybrid-test
+      keycloak-service-client-id: go-duck-hybrid-test-service
+      keycloak-service-secret: ''
+      keycloak-app-client-secret: ''
+      super-admin-role: ROLE_SUPER_ADMIN
+      admin-role: KEYCLOAK_ADMIN_ACCESS
+      confidential-mode: false
+      rate-limit:
+        rps: 100
+        burst: 200
+    logging:
+      datadog:
+        enabled: false
+        api-key: ''
+        site: datadoghq.com
+        service: go-duck-hybrid-test
+    messaging:
+      mqtt:
+        enabled: true
+        broker: tcp://localhost:31883
+        client-id: go-duck-hybrid-test-dev
+        username: dev_user
+        password: dev_password
+        topic-prefix: go-duck/events
+        ws-url: ws://localhost:9001
+        ws-username: dev_user
+        ws-password: dev_password
+      nats:
+        enabled: false
+        url: nats://localhost:4222
+    cache:
+      redis:
+        enabled: true
+        host: localhost:6379
+        username: dev_user
+        password: dev_password_redis
+        db: 0
+        ttl: 10m
+    resilience:
+      circuit-breaker:
+        enabled: true
+        failure-threshold: 5
+        success-threshold: 2
+        timeout: 60s
+    telemetry:
+      otel:
+        enabled: false
+        endpoint: localhost:4317
+        sampler-ratio: 1
+    storage:
+      s3:
+        enabled: false
+        bucket: YOUR_S3_BUCKET
+        region: us-east-1
+        access-key: ''
+        secret-key: ''
+      gcs:
+        enabled: false
+        bucket: YOUR_GCS_BUCKET
+        credentials-file: gcs-service-account.json
+      minio:
+        enabled: false
+        bucket: YOUR_MINIO_BUCKET
+        endpoint: http://localhost:9000
+        access-key: ''
+        secret-key: ''
+      r2:
+        enabled: false
+        bucket: YOUR_R2_BUCKET
+        account-id: ''
+        access-key: ''
+        secret-key: ''
+      github:
+        enabled: false
+        owner: YOUR_ORG
+        repo: YOUR_REPO
+        token: ''
+      bootstrap:
+        enabled: false
+        owner: YOUR_ORG
+        repo: YOUR_INFRA_REPO
+        files:
+          - id_rsa
+          - gcs-service-account.json
+    elasticsearch:
+      enabled: true
+      addresses:
+        - http://localhost:30200
+      username: elastic
+      password: admin
+      auto_sync: true
+      index_prefix: goduck_hybrid_
+    multitenancy:
+      enabled: true
+      hide-silo-names: false
+    serverless:
+      enabled: false
+      provider: aws
+    
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: go-duck-hybrid-test-secret
+  namespace: go-duck-hybrid-test
+type: Opaque
+stringData:
+  GO_DUCK_DATASOURCE_PASSWORD: "password"
+  GO_DUCK_SECURITY_KEYCLOAK_SERVICE_SECRET: "service-secret-123"
+  GO_DUCK_SECURITY_CRON_TOKEN: "change-me-in-production-123456"
+  GO_DUCK_LOGGING_DATADOG_API_KEY: "YOUR_DATADOG_API_KEY"
+  GO_DUCK_MESSAGING_MQTT_PASSWORD: "dev_password"
+  GO_DUCK_CACHE_REDIS_USERNAME: "dev_user"
+  GO_DUCK_CACHE_REDIS_PASSWORD: "dev_password_redis"
+  GO_DUCK_ELASTICSEARCH_PASSWORD: "admin"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: go-duck-hybrid-test
+  namespace: go-duck-hybrid-test
+  labels:
+    app: go-duck-hybrid-test
+    goduck.io/managed: "true"
+    goduck.io/service: go-duck-hybrid-test
+    goduck.io/environment: "prod"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: go-duck-hybrid-test
+  template:
+    metadata:
+      labels:
+        app: go-duck-hybrid-test
+        goduck.io/managed: "true"
+        goduck.io/service: go-duck-hybrid-test
+        goduck.io/environment: "prod"
+    spec:
+      containers:
+        - name: go-duck-hybrid-test
+          image: go-duck-hybrid-test:1.0.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: GO_PROFILE
+              value: prod
+            - name: GO_DUCK_SECURITY_KEYCLOAK_HOST
+              value: "http://localhost:8080"
+            - name: GO_DUCK_SECURITY_KEYCLOAK_REALM
+              value: "go-duck-hybrid-test"
+            - name: GO_DUCK_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: go-duck-hybrid-test-secret
+                  key: GO_DUCK_DATASOURCE_PASSWORD
+            - name: GO_DUCK_SECURITY_KEYCLOAK_SERVICE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: go-duck-hybrid-test-secret
+                  key: GO_DUCK_SECURITY_KEYCLOAK_SERVICE_SECRET
+            - name: GO_DUCK_SECURITY_CRON_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: go-duck-hybrid-test-secret
+                  key: GO_DUCK_SECURITY_CRON_TOKEN
+            - name: GO_DUCK_LOGGING_DATADOG_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: go-duck-hybrid-test-secret
+                  key: GO_DUCK_LOGGING_DATADOG_API_KEY
+            - name: GO_DUCK_MESSAGING_MQTT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: go-duck-hybrid-test-secret
+                  key: GO_DUCK_MESSAGING_MQTT_PASSWORD
+            - name: GO_DUCK_CACHE_REDIS_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: go-duck-hybrid-test-secret
+                  key: GO_DUCK_CACHE_REDIS_USERNAME
+            - name: GO_DUCK_CACHE_REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: go-duck-hybrid-test-secret
+                  key: GO_DUCK_CACHE_REDIS_PASSWORD
+            - name: GO_DUCK_ELASTICSEARCH_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: go-duck-hybrid-test-secret
+                  key: GO_DUCK_ELASTICSEARCH_PASSWORD
+          ports:
+            - name: http
+              containerPort: 8082
+            - name: grpc
+              containerPort: 9000
+            - name: grpc-web
+              containerPort: 9090
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          # The app migrates every provisioned tenant silo before it starts
+          # listening, so boot time grows with the size of the fleet. Without a
+          # startupProbe that work races the liveness probe: a deploy carrying a
+          # slow migration across a large fleet gets killed mid-migration and
+          # restarts into the same wall, i.e. CrashLoopBackOff.
+          #
+          # While a startupProbe is running, liveness and readiness are suspended.
+          # Budget = periodSeconds x failureThreshold, so this allows 10 minutes
+          # to come up. Raise failureThreshold if you run a large fleet or your
+          # migrations are heavy (index builds on big tables); the pod is killed
+          # the moment the budget is exceeded.
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            # No initial delay needed: liveness only begins once startupProbe
+            # has succeeded, which already means the app is serving.
+            initialDelaySeconds: 0
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          volumeMounts:
+            - name: app-config
+              mountPath: /app/application-prod.yml
+              subPath: application-prod.yml
+              readOnly: true
+      volumes:
+        - name: app-config
+          configMap:
+            name: go-duck-hybrid-test-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: go-duck-hybrid-test
+  namespace: go-duck-hybrid-test
+  labels:
+    app: go-duck-hybrid-test
+    goduck.io/managed: "true"
+    goduck.io/service: go-duck-hybrid-test
+    goduck.io/environment: "prod"
+spec:
+  type: ClusterIP
+  selector:
+    app: go-duck-hybrid-test
+  ports:
+    - name: http
+      port: 8082
+      targetPort: http
+    - name: grpc
+      port: 9000
+      targetPort: grpc
+    - name: grpc-web
+      port: 9090
+      targetPort: grpc-web
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: go-duck-hybrid-test-hpa
+  namespace: go-duck-hybrid-test
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: go-duck-hybrid-test
+  minReplicas: 1
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80

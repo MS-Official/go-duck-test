@@ -1,0 +1,206 @@
+go-duck:
+  name: go-duck-hybrid-test
+  version: 1.0.0
+  description: Local GO-DUCK HR API integration test (PostgreSQL + Keycloak + WSO2)
+  server:
+    rest:
+      port: 8082
+      protocol: json
+      api-path-prefix: /test-go-duck/api
+    ws:
+      enabled: true
+      port: 8083
+    read-timeout: 30s
+    write-timeout: 30s
+    grpc:
+      addr: ':9002'
+      network: tcp
+      timeout: 1s
+      web_enabled: true
+      web_port: 9090
+    cors:
+      allow-origins:
+        - http://localhost:8082
+        - https://localhost:9443
+        - http://localhost:4200
+      allow-methods:
+        - GET
+        - POST
+        - PUT
+        - PATCH
+        - DELETE
+        - OPTIONS
+      allow-headers:
+        - Origin
+        - Content-Type
+        - Accept
+        - Authorization
+        - X-Tenant-ID
+  datasource:
+    host: localhost
+    port: 5432
+    username: postgres
+    password: password
+    database: go-duck-hybrid-test
+    ssl-mode: disable
+    max-open-conns: 25
+    max-idle-conns: 10
+    conn-max-lifetime: 5m
+    migrations-enabled: true
+    mongodb:
+      enabled: false
+      uri: mongodb://localhost:27017
+      database: goduck_document_store
+    primary-key-type: int
+    primary-key-prefix: ''
+    primary-key-suffix: ''
+    pgbouncer: false
+  security:
+    keycloak-host: http://localhost:8080
+    keycloak-realm: go-duck-hybrid-test
+    keycloak-app-client-id: go-duck-hybrid-test
+    keycloak-service-client-id: go-duck-hybrid-test-service
+    keycloak-service-secret: service-secret-123
+    keycloak-app-client-secret: app-secret-123
+    super-admin-role: ROLE_SUPER_ADMIN
+    admin-role: KEYCLOAK_ADMIN_ACCESS
+    confidential-mode: false
+    rate-limit:
+      rps: 100
+      burst: 200
+    keycloak-admin-client-id: admin-cli
+    keycloak-admin-secret: admin-secret-123
+    access-policy:
+      cache-ttl: 30s
+  logging:
+    datadog:
+      enabled: false
+      api-key: YOUR_DATADOG_API_KEY
+      site: datadoghq.com
+      service: go-duck-hybrid-test
+  messaging:
+    mqtt:
+      enabled: true
+      broker: tcp://localhost:31883
+      client-id: go-duck-hybrid-test-dev
+      username: dev_user
+      password: dev_password
+      topic-prefix: go-duck/events
+      ws-url: ws://localhost:9001
+      ws-username: dev_user
+      ws-password: dev_password
+    nats:
+      enabled: false
+      url: nats://localhost:4222
+  cache:
+    redis:
+      enabled: true
+      host: localhost:6379
+      username: dev_user
+      password: dev_password_redis
+      db: 0
+      ttl: 10m
+    valkey:
+      enabled: false
+      host: localhost:6379
+      username: ''
+      password: ''
+      db: 0
+      ttl: 10m
+  resilience:
+    circuit-breaker:
+      enabled: true
+      failure-threshold: 5
+      success-threshold: 2
+      timeout: 60s
+  telemetry:
+    otel:
+      enabled: false
+      endpoint: localhost:4317
+      sampler-ratio: 1
+  storage:
+    s3:
+      enabled: false
+      bucket: YOUR_S3_BUCKET
+      region: us-east-1
+      access-key: YOUR_S3_ACCESS_KEY
+      secret-key: YOUR_S3_SECRET_KEY
+      endpoint: ''
+    gcs:
+      enabled: false
+      bucket: YOUR_GCS_BUCKET
+      credentials-file: gcs-service-account.json
+    minio:
+      enabled: false
+      bucket: YOUR_MINIO_BUCKET
+      endpoint: http://localhost:9000
+      access-key: YOUR_MINIO_ACCESS_KEY
+      secret-key: YOUR_MINIO_SECRET_KEY
+      use-ssl: false
+    r2:
+      enabled: false
+      bucket: YOUR_R2_BUCKET
+      account-id: YOUR_R2_ACCOUNT_ID
+      access-key: YOUR_R2_ACCESS_KEY
+      secret-key: YOUR_R2_SECRET_KEY
+    generic:
+      enabled: false
+      provider: S3
+      access-key: YOUR_ACCESS_KEY
+      secret-key: YOUR_SECRET_KEY
+    sftp:
+      enabled: false
+      host: sftp.example.com
+      port: 22
+      username: sftp_user
+      password: ''
+      key-file: id_rsa
+      remote-path: /uploads
+    github:
+      enabled: false
+      owner: YOUR_ORG
+      repo: YOUR_REPO
+      branch: main
+      path: /
+      token: YOUR_GITHUB_TOKEN
+      username: ''
+      password: ''
+    bootstrap:
+      enabled: false
+      provider: github
+      owner: YOUR_ORG
+      project: ''
+      repo: YOUR_INFRA_REPO
+      branch: main
+      username: ''
+      token: ''
+      files:
+        - id_rsa
+        - gcs-service-account.json
+  elasticsearch:
+    enabled: true
+    addresses:
+      - http://localhost:30200
+    username: elastic
+    password: admin
+    auto_sync: true
+    index_prefix: goduck_hybrid_
+  multitenancy:
+    enabled: true
+    hide-silo-names: false
+    max-open-conns: 5
+    max-idle-conns: 2
+  serverless:
+    enabled: false
+    provider: aws
+  integrations:
+    wso2:
+      enabled: false
+      publisher-url: https://localhost:9443/api/am/publisher/v3
+      client-id: ''
+      client-secret: ''
+      gateway-environments:
+        - Production
+        - Sandbox
+environment:
+  active_profile: dev

@@ -1,0 +1,67 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: go-duck-hybrid-test-mosquitto-k8s
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  namespace: go-duck-hybrid-test-mosquitto-k8s
+  name: mosquitto-config
+data:
+  mosquitto.conf: |
+    listener 1883
+    listener 9001
+    protocol websockets
+    allow_anonymous false
+    password_file /tmp/mosquitto_passwd
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  namespace: go-duck-hybrid-test-mosquitto-k8s
+  name: mosquitto
+  labels:
+    app: mosquitto
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mosquitto
+  template:
+    metadata:
+      labels:
+        app: mosquitto
+    spec:
+      containers:
+        - name: mosquitto
+          image: eclipse-mosquitto:2.0.18
+          command: ["sh", "-c", "mosquitto_passwd -c -b /tmp/mosquitto_passwd dev_user dev_password && chown 1883:1883 /tmp/mosquitto_passwd && exec /usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf"]
+          ports:
+            - containerPort: 1883
+            - containerPort: 9001
+          volumeMounts:
+            - name: config-volume
+              mountPath: /mosquitto/config/mosquitto.conf
+              subPath: mosquitto.conf
+      volumes:
+        - name: config-volume
+          configMap:
+            name: mosquitto-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: go-duck-hybrid-test-mosquitto-k8s
+  name: mosquitto
+spec:
+  type: NodePort
+  ports:
+    - name: mqtt
+      port: 1883
+      nodePort: 31883
+    - name: ws
+      port: 9001
+      nodePort: 30001
+  selector:
+    app: mosquitto

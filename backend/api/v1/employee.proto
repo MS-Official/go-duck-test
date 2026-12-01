@@ -1,0 +1,105 @@
+syntax = "proto3";
+
+package api.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "go-duck-hybrid-test/api/v1;v1";
+
+service EmployeeService {
+  rpc CreateEmployee (CreateEmployeeRequest) returns (EmployeeReply) {
+    option (google.api.http) = {
+      post: "/v1/employee"
+      body: "*"
+    };
+  }
+  rpc UpdateEmployee (UpdateEmployeeRequest) returns (EmployeeReply) {
+    option (google.api.http) = {
+      put: "/v1/employee/{id}"
+      body: "*"
+    };
+  }
+  rpc DeleteEmployee (DeleteEmployeeRequest) returns (DeleteEmployeeReply) {
+    option (google.api.http) = {
+      delete: "/v1/employee/{id}"
+    };
+  }
+  rpc GetEmployee (GetEmployeeRequest) returns (EmployeeReply) {
+    option (google.api.http) = {
+      get: "/v1/employee/{id}"
+    };
+  }
+  rpc ListEmployee (ListEmployeeRequest) returns (ListEmployeeReply) {
+    option (google.api.http) = {
+      get: "/v1/employee"
+    };
+  }
+}
+
+message Employee {
+  uint64 id = 1;
+  string firstName = 2;
+  string lastName = 3;
+  string email = 4;
+  string phoneNumber = 5;
+  string hireDate = 6;
+  int64 salary = 7;
+  int64 commissionPct = 8;
+  google.protobuf.Timestamp created_at = 100;
+  google.protobuf.Timestamp updated_at = 101;
+}
+
+message CreateEmployeeRequest {
+  string firstName = 1;
+  string lastName = 2;
+  string email = 3;
+  string phoneNumber = 4;
+  string hireDate = 5;
+  int64 salary = 6;
+  int64 commissionPct = 7;
+}
+
+message UpdateEmployeeRequest {
+  uint64 id = 1;
+  string firstName = 2;
+  string lastName = 3;
+  string email = 4;
+  string phoneNumber = 5;
+  string hireDate = 6;
+  int64 salary = 7;
+  int64 commissionPct = 8;
+}
+
+message DeleteEmployeeRequest {
+  uint64 id = 1;
+}
+
+message DeleteEmployeeReply {
+  string message = 1;
+}
+
+message GetEmployeeRequest {
+  uint64 id = 1;
+}
+
+message EmployeeList {
+  repeated Employee items = 1;
+}
+
+message EmployeeReply {
+  map<string, Employee> federated_data = 1;
+}
+
+message ListEmployeeRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+  string query = 3;
+  string sort = 4;
+  map<string, string> filters = 5;
+}
+
+message ListEmployeeReply {
+  map<string, EmployeeList> federated_results = 1;
+  int64 total = 2;
+}

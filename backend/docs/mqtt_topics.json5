@@ -1,0 +1,55 @@
+{
+  "topics": {
+    // Custom topics can be added here manually.
+    
+        // Auto-generated topics for Region
+    "go-duck/events/+/Region/CREATE": "Triggered when a new Region is created.",
+    "go-duck/events/+/Region/UPDATE": "Triggered when an existing Region is updated.",
+    "go-duck/events/+/Region/PATCH": "Triggered when an existing Region is partially updated (patched).",
+    "go-duck/events/+/Region/DELETE": "Triggered when a Region is deleted.",
+
+    // Auto-generated topics for Country
+    "go-duck/events/+/Country/CREATE": "Triggered when a new Country is created.",
+    "go-duck/events/+/Country/UPDATE": "Triggered when an existing Country is updated.",
+    "go-duck/events/+/Country/PATCH": "Triggered when an existing Country is partially updated (patched).",
+    "go-duck/events/+/Country/DELETE": "Triggered when a Country is deleted.",
+
+    // Auto-generated topics for Location
+    "go-duck/events/+/Location/CREATE": "Triggered when a new Location is created.",
+    "go-duck/events/+/Location/UPDATE": "Triggered when an existing Location is updated.",
+    "go-duck/events/+/Location/PATCH": "Triggered when an existing Location is partially updated (patched).",
+    "go-duck/events/+/Location/DELETE": "Triggered when a Location is deleted.",
+
+    // Auto-generated topics for Department
+    "go-duck/events/+/Department/CREATE": "Triggered when a new Department is created.",
+    "go-duck/events/+/Department/UPDATE": "Triggered when an existing Department is updated.",
+    "go-duck/events/+/Department/PATCH": "Triggered when an existing Department is partially updated (patched).",
+    "go-duck/events/+/Department/DELETE": "Triggered when a Department is deleted.",
+
+    // Auto-generated topics for Task
+    "go-duck/events/+/Task/CREATE": "Triggered when a new Task is created.",
+    "go-duck/events/+/Task/UPDATE": "Triggered when an existing Task is updated.",
+    "go-duck/events/+/Task/PATCH": "Triggered when an existing Task is partially updated (patched).",
+    "go-duck/events/+/Task/DELETE": "Triggered when a Task is deleted.",
+
+    // Auto-generated topics for Employee
+    "go-duck/events/+/Employee/CREATE": "Triggered when a new Employee is created.",
+    "go-duck/events/+/Employee/UPDATE": "Triggered when an existing Employee is updated.",
+    "go-duck/events/+/Employee/PATCH": "Triggered when an existing Employee is partially updated (patched).",
+    "go-duck/events/+/Employee/DELETE": "Triggered when a Employee is deleted.",
+
+    // Auto-generated topics for Job
+    "go-duck/events/+/Job/CREATE": "Triggered when a new Job is created.",
+    "go-duck/events/+/Job/UPDATE": "Triggered when an existing Job is updated.",
+    "go-duck/events/+/Job/PATCH": "Triggered when an existing Job is partially updated (patched).",
+    "go-duck/events/+/Job/DELETE": "Triggered when a Job is deleted.",
+
+    // Auto-generated topics for JobHistory
+    "go-duck/events/+/JobHistory/CREATE": "Triggered when a new JobHistory is created.",
+    "go-duck/events/+/JobHistory/UPDATE": "Triggered when an existing JobHistory is updated.",
+    "go-duck/events/+/JobHistory/PATCH": "Triggered when an existing JobHistory is partially updated (patched).",
+    "go-duck/events/+/JobHistory/DELETE": "Triggered when a JobHistory is deleted.",
+
+    // needle-mqtt-topics-add-below
+  }
+}

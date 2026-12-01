@@ -1,0 +1,48 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: go-duck-hybrid-test-minio-k8s
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  namespace: go-duck-hybrid-test-minio-k8s
+  name: minio
+  labels:
+    app: minio
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: minio
+  template:
+    metadata:
+      labels:
+        app: minio
+    spec:
+      containers:
+        - name: minio
+          image: minio/minio:RELEASE.2024-05-10T19-05-27Z
+          args:
+            - server
+            - /data
+          env:
+            - name: MINIO_ROOT_USER
+              value: "minioadmin"
+            - name: MINIO_ROOT_PASSWORD
+              value: "minioadmin"
+          ports:
+            - containerPort: 9000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: go-duck-hybrid-test-minio-k8s
+  name: minio
+spec:
+  type: NodePort
+  ports:
+    - port: 9000
+      nodePort: 30900
+  selector:
+    app: minio

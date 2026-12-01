@@ -1,0 +1,93 @@
+syntax = "proto3";
+
+package api.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "go-duck-hybrid-test/api/v1;v1";
+
+service JobService {
+  rpc CreateJob (CreateJobRequest) returns (JobReply) {
+    option (google.api.http) = {
+      post: "/v1/job"
+      body: "*"
+    };
+  }
+  rpc UpdateJob (UpdateJobRequest) returns (JobReply) {
+    option (google.api.http) = {
+      put: "/v1/job/{id}"
+      body: "*"
+    };
+  }
+  rpc DeleteJob (DeleteJobRequest) returns (DeleteJobReply) {
+    option (google.api.http) = {
+      delete: "/v1/job/{id}"
+    };
+  }
+  rpc GetJob (GetJobRequest) returns (JobReply) {
+    option (google.api.http) = {
+      get: "/v1/job/{id}"
+    };
+  }
+  rpc ListJob (ListJobRequest) returns (ListJobReply) {
+    option (google.api.http) = {
+      get: "/v1/job"
+    };
+  }
+}
+
+message Job {
+  uint64 id = 1;
+  string jobTitle = 2;
+  int64 minSalary = 3;
+  int64 maxSalary = 4;
+  google.protobuf.Timestamp created_at = 100;
+  google.protobuf.Timestamp updated_at = 101;
+}
+
+message CreateJobRequest {
+  string jobTitle = 1;
+  int64 minSalary = 2;
+  int64 maxSalary = 3;
+}
+
+message UpdateJobRequest {
+  uint64 id = 1;
+  string jobTitle = 2;
+  int64 minSalary = 3;
+  int64 maxSalary = 4;
+}
+
+message DeleteJobRequest {
+  uint64 id = 1;
+}
+
+message DeleteJobReply {
+  string message = 1;
+}
+
+message GetJobRequest {
+  uint64 id = 1;
+}
+
+message JobList {
+  repeated Job items = 1;
+}
+
+message JobReply {
+  map<string, Job> federated_data = 1;
+}
+
+message ListJobRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+  string query = 3;
+  string sort = 4;
+  map<string, string> filters = 5;
+}
+
+message ListJobReply {
+  map<string, JobList> federated_results = 1;
+  int64 total = 2;
+}

@@ -1,0 +1,101 @@
+{
+  "name": "Department",
+  "annotation": "",
+  "isAudited": false,
+  "isFederated": false,
+  "isSearchable": false,
+  "isDocument": false,
+  "isEmbedded": false,
+  "isDelete": false,
+  "isSoftDelete": false,
+  "isDraftable": false,
+  "isTrackedView": false,
+  "fields": [
+    {
+      "name": "departmentName",
+      "type": "String",
+      "required": true,
+      "unique": false,
+      "defaultValue": null,
+      "isEnum": false,
+      "isVersion": false,
+      "isArray": false,
+      "arrayType": null,
+      "annotations": [],
+      "varcharSize": 255
+    }
+  ],
+  "primaryKeyType": "int",
+  "isStringPK": false,
+  "isUUIDPK": false,
+  "primaryKeyPrefix": "",
+  "primaryKeySuffix": "",
+  "relationships": [
+    {
+      "type": "OneToOne",
+      "from": {
+        "entity": "Department",
+        "field": "location"
+      },
+      "to": {
+        "entity": "Location",
+        "field": "department"
+      },
+      "required": false,
+      "fromIsDocument": false,
+      "toIsDocument": false,
+      "fromIsStringPK": false,
+      "toIsStringPK": false,
+      "fromIsUUIDPK": false,
+      "toIsUUIDPK": false
+    },
+    {
+      "type": "OneToMany",
+      "from": {
+        "entity": "Department",
+        "field": "employee"
+      },
+      "to": {
+        "entity": "Employee",
+        "field": "department"
+      },
+      "required": false,
+      "fromIsDocument": false,
+      "toIsDocument": false,
+      "fromIsStringPK": false,
+      "toIsStringPK": false,
+      "fromIsUUIDPK": false,
+      "toIsUUIDPK": false
+    },
+    {
+      "type": "ManyToOne",
+      "from": {
+        "entity": "JobHistory",
+        "field": "department"
+      },
+      "to": {
+        "entity": "Department",
+        "field": "jobHistories"
+      },
+      "required": false,
+      "fromIsDocument": false,
+      "toIsDocument": false,
+      "fromIsStringPK": false,
+      "toIsStringPK": false,
+      "fromIsUUIDPK": false,
+      "toIsUUIDPK": false
+    }
+  ],
+  "app_name": "go-duck-hybrid-test",
+  "enums": [
+    {
+      "name": "Language",
+      "values": [
+        "FRENCH",
+        "ENGLISH",
+        "SPANISH"
+      ]
+    }
+  ],
+  "openEntities": []
+}

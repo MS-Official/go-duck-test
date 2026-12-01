@@ -1,0 +1,84 @@
+{
+    "id": "go-duck-hybrid-test",
+    "realm": "go-duck-hybrid-test",
+    "enabled": true,
+    "clients": [
+        {
+            "clientId": "go-duck-hybrid-test-app",
+            "enabled": true,
+            "publicClient": true,
+            "standardFlowEnabled": true,
+            "directAccessGrantsEnabled": true,
+            "protocol": "openid-connect",
+            "redirectUris": [
+                "*"
+            ],
+            "webOrigins": [
+                "*"
+            ],
+            "fullScopeAllowed": true
+        },
+        {
+            "clientId": "go-duck-hybrid-test-service",
+            "enabled": true,
+            "clientAuthenticatorType": "client-secret",
+            "secret": "service-secret-123",
+            "serviceAccountsEnabled": true,
+            "publicClient": false,
+            "protocol": "openid-connect",
+            "fullScopeAllowed": true
+        },
+        {
+            "clientId": "go-client",
+            "enabled": true,
+            "publicClient": true,
+            "standardFlowEnabled": true,
+            "directAccessGrantsEnabled": true,
+            "protocol": "openid-connect",
+            "redirectUris": [
+                "*"
+            ],
+            "webOrigins": [
+                "*"
+            ],
+            "fullScopeAllowed": true
+        }
+    ],
+    "users": [
+        {
+            "username": "admin",
+            "email": "admin@go-duck.io",
+            "emailVerified": true,
+            "enabled": true,
+            "requiredActions": [],
+            "credentials": [
+                {
+                    "type": "password",
+                    "value": "admin",
+                    "temporary": false
+                }
+            ],
+            "realmRoles": [
+                "admin",
+                "offline_access"
+            ]
+        },
+        {
+            "username": "service-account-go-duck-hybrid-test-service",
+            "enabled": true,
+            "serviceAccountClientId": "go-duck-hybrid-test-service",
+            "realmRoles": [
+                "admin"
+            ],
+            "clientRoles": {
+                "realm-management": [
+                    "manage-users",
+                    "view-users",
+                    "query-groups",
+                    "query-users",
+                    "realm-admin"
+                ]
+            }
+        }
+    ]
+}

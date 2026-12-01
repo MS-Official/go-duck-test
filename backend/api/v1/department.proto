@@ -1,0 +1,87 @@
+syntax = "proto3";
+
+package api.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "go-duck-hybrid-test/api/v1;v1";
+
+service DepartmentService {
+  rpc CreateDepartment (CreateDepartmentRequest) returns (DepartmentReply) {
+    option (google.api.http) = {
+      post: "/v1/department"
+      body: "*"
+    };
+  }
+  rpc UpdateDepartment (UpdateDepartmentRequest) returns (DepartmentReply) {
+    option (google.api.http) = {
+      put: "/v1/department/{id}"
+      body: "*"
+    };
+  }
+  rpc DeleteDepartment (DeleteDepartmentRequest) returns (DeleteDepartmentReply) {
+    option (google.api.http) = {
+      delete: "/v1/department/{id}"
+    };
+  }
+  rpc GetDepartment (GetDepartmentRequest) returns (DepartmentReply) {
+    option (google.api.http) = {
+      get: "/v1/department/{id}"
+    };
+  }
+  rpc ListDepartment (ListDepartmentRequest) returns (ListDepartmentReply) {
+    option (google.api.http) = {
+      get: "/v1/department"
+    };
+  }
+}
+
+message Department {
+  uint64 id = 1;
+  string departmentName = 2;
+  google.protobuf.Timestamp created_at = 100;
+  google.protobuf.Timestamp updated_at = 101;
+}
+
+message CreateDepartmentRequest {
+  string departmentName = 1;
+}
+
+message UpdateDepartmentRequest {
+  uint64 id = 1;
+  string departmentName = 2;
+}
+
+message DeleteDepartmentRequest {
+  uint64 id = 1;
+}
+
+message DeleteDepartmentReply {
+  string message = 1;
+}
+
+message GetDepartmentRequest {
+  uint64 id = 1;
+}
+
+message DepartmentList {
+  repeated Department items = 1;
+}
+
+message DepartmentReply {
+  map<string, Department> federated_data = 1;
+}
+
+message ListDepartmentRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+  string query = 3;
+  string sort = 4;
+  map<string, string> filters = 5;
+}
+
+message ListDepartmentReply {
+  map<string, DepartmentList> federated_results = 1;
+  int64 total = 2;
+}

@@ -1,0 +1,19 @@
+# Place beside the generated devops/docker-compose.yml.
+# Start with: docker compose -f docker-compose.yml -f compose.wso2.yaml up -d wso2-apim
+# 4.6.0 is an evaluation fallback; verify image integrity and runtime first.
+services:
+  wso2-apim:
+    image: wso2/wso2am:${WSO2_APIM_VERSION:-4.6.0}
+    platform: ${WSO2_PLATFORM:-linux/arm64}
+    container_name: go-duck-hybrid-test-wso2-apim
+    ports:
+      - "127.0.0.1:9443:9443"
+      - "127.0.0.1:8243:8243"
+      - "127.0.0.1:8280:8280"
+    networks:
+      - go-duck-net
+
+# The base Docker Compose configuration supplies go-duck-net.
+# Evaluation only: embedded WSO2 database; no durable APIM storage configured.
+# If the base file already defines wso2-apim, merge or remove duplicate service
+# definitions before using this overlay, especially if it is in an included file.

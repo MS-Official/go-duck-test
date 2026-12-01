@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: go-duck-hybrid-test-redis-k8s
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  namespace: go-duck-hybrid-test-redis-k8s
+  name: redis
+  labels:
+    app: redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: redis
+  template:
+    metadata:
+      labels:
+        app: redis
+    spec:
+      containers:
+        - name: redis
+          image: redis:7.2.4-alpine
+          ports:
+            - containerPort: 6379
+---
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: go-duck-hybrid-test-redis-k8s
+  name: redis
+spec:
+  type: NodePort
+  ports:
+    - port: 6379
+      nodePort: 30379
+  selector:
+    app: redis

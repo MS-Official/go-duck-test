@@ -1,0 +1,90 @@
+syntax = "proto3";
+
+package api.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "go-duck-hybrid-test/api/v1;v1";
+
+service TaskService {
+  rpc CreateTask (CreateTaskRequest) returns (TaskReply) {
+    option (google.api.http) = {
+      post: "/v1/task"
+      body: "*"
+    };
+  }
+  rpc UpdateTask (UpdateTaskRequest) returns (TaskReply) {
+    option (google.api.http) = {
+      put: "/v1/task/{id}"
+      body: "*"
+    };
+  }
+  rpc DeleteTask (DeleteTaskRequest) returns (DeleteTaskReply) {
+    option (google.api.http) = {
+      delete: "/v1/task/{id}"
+    };
+  }
+  rpc GetTask (GetTaskRequest) returns (TaskReply) {
+    option (google.api.http) = {
+      get: "/v1/task/{id}"
+    };
+  }
+  rpc ListTask (ListTaskRequest) returns (ListTaskReply) {
+    option (google.api.http) = {
+      get: "/v1/task"
+    };
+  }
+}
+
+message Task {
+  uint64 id = 1;
+  string title = 2;
+  string description = 3;
+  google.protobuf.Timestamp created_at = 100;
+  google.protobuf.Timestamp updated_at = 101;
+}
+
+message CreateTaskRequest {
+  string title = 1;
+  string description = 2;
+}
+
+message UpdateTaskRequest {
+  uint64 id = 1;
+  string title = 2;
+  string description = 3;
+}
+
+message DeleteTaskRequest {
+  uint64 id = 1;
+}
+
+message DeleteTaskReply {
+  string message = 1;
+}
+
+message GetTaskRequest {
+  uint64 id = 1;
+}
+
+message TaskList {
+  repeated Task items = 1;
+}
+
+message TaskReply {
+  map<string, Task> federated_data = 1;
+}
+
+message ListTaskRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+  string query = 3;
+  string sort = 4;
+  map<string, string> filters = 5;
+}
+
+message ListTaskReply {
+  map<string, TaskList> federated_results = 1;
+  int64 total = 2;
+}
