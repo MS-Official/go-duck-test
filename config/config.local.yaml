@@ -11,7 +11,7 @@ go-duck:
       protocol: "json"
       api-path-prefix: "/test-go-duck/api"
     ws:
-      enabled: true
+      enabled: false
       port: 8083
     grpc:
       addr: ":9002"
@@ -44,7 +44,7 @@ go-duck:
     keycloak-app-client-id: "go-duck-hybrid-test"
     keycloak-service-client-id: "go-duck-hybrid-test-service"
     keycloak-service-secret: "" # supply at runtime via GO_DUCK_SECURITY_KEYCLOAK_SERVICE_SECRET
-    keycloak-app-client-secret: ""
+    keycloak-app-client-secret: "CH7hEjcA4zVqnLfe7N6WeR3H4FWHbXLp"
     super-admin-role: "ROLE_SUPER_ADMIN"
     admin-role: "KEYCLOAK_ADMIN_ACCESS"
     confidential-mode: false # existing browser client is public; verify generator PKCE behavior
@@ -61,7 +61,7 @@ go-duck:
 
   messaging:
     mqtt:
-      enabled: true
+      enabled: false
       broker: "tcp://localhost:31883"
       client-id: "go-duck-hybrid-test-dev"
       username: "dev_user"
@@ -76,7 +76,7 @@ go-duck:
 
   cache:
     redis:
-      enabled: true
+      enabled: false
       host: "localhost:6379"
       username: "dev_user"
       password: "dev_password_redis"
@@ -85,7 +85,7 @@ go-duck:
 
   resilience:
     circuit-breaker:
-      enabled: true
+      enabled: false
       failure-threshold: 5
       success-threshold: 2
       timeout: "60s"
@@ -131,7 +131,7 @@ go-duck:
       files: ["id_rsa", "gcs-service-account.json"]
 
   elasticsearch:
-    enabled: true
+    enabled: false
     addresses: ["http://localhost:30200"]
     username: "elastic"
     password: "admin"
@@ -139,7 +139,7 @@ go-duck:
     index_prefix: "goduck_hybrid_"
 
   multitenancy:
-    enabled: true
+    enabled: false
     hide-silo-names: false
 
   serverless:
