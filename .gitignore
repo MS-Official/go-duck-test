@@ -1,0 +1,22 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS
+.DS_Store
+
+# IDE
+.idea/
+
+# Build outputs
+*.exe
+*.test
+*.out
+node_modules/
+coverage/
+
+# Runtime logs
+*.log
